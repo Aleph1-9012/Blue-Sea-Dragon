@@ -1,0 +1,178 @@
+{
+	// BLUE SEA DRAGON, dark: the painting on graphite. The ground a plain
+	// neutral near-black (#171717), the text a neutral white, so blue lives
+	// only in the painted marks and the accent. The dragon's pale cobalt for
+	// links, peach and coral its warm notes, the lagoon's teal for what is
+	// done. Glass, as Zeron's own: the room a black tint over the desktop
+	// (78%, as the graphite it replaced: 2026-11-18), its surfaces faint
+	// washes on it, each with a solid twin for
+	// where nothing shows through. Corners as light's. Type stays Zeron's.
+	"name": "zeron-dark",
+	"type": "dark",
+	"extends": "zgx-dark",
+	"tokens": {
+		"background": "#000000c7",
+		"glass.tint": "#000000c7",
+		"zeron.diff.sticky.tint": "#0000001f",
+		"zeron.diff.sticky.solid": "{zeron.window}",
+		"popover.bg": "#292929",
+		"surface": {
+			"sunken": "#0a0a0ac2",
+			"base": "#ececec08",
+			"raised": "#ececec0f",
+			"overlay": "#1f1f1fe6"
+		},
+		"text": {
+			"primary": "#ececec",
+			"secondary": "#bdbdbd",
+			"tertiary": "#989898",
+			"disabled": "alpha({text.primary}, 0.3)"
+		},
+		"border": "#ececec1f",
+		"border.subtle": "#ececec12",
+		"border.strong": "#ececec38",
+		"accent": "#3468d4",
+		"accent.hover": "#4277e0",
+		"accent.text": "#f7f7f7",
+		"danger": "#f6927a",
+		"warning": "#f4b880",
+		"success": "#2ca8ae",
+		"info": "#96bcef",
+		"hover": "#ececec0d",
+		"pressed": "#ececec1a",
+		"selection.item": "#ececec14",
+		// Words selected: peach, the pale text staying readable on it.
+		"selection": "#f4b88047",
+		"scrollbar": {
+			"track": "#00000000",
+			"thumb": "#ececec33",
+			"thumb.active": "#ececec5c"
+		},
+		"caption.text": "{text.secondary}",
+		"caption.text.hover": "{text.primary}",
+		"caption.text.inactive": "{text.tertiary}",
+		"caption.hover": "{zeron.bar.hover}",
+		"caption.pressed": "#ececec24",
+		"caption.close": "#c7503b",
+		"caption.close.pressed": "#c7503bcc",
+		"caption.close.text": "#f7f7f7",
+		"caption.close.text.pressed": "#f7f7f7cc",
+		"backdrop": "#06060680",
+		"focus.ring": "alpha({accent}, 0.75)",
+		// Shadows a deeper graphite, never tinted.
+		"shadow": {
+			"sm": "0 1 3 0 #06060680",
+			"md": "0 6 18 0 #0606068c",
+			"lg": "0 16 44 0 #060606a6"
+		},
+		"font": {
+			"sans": "Geist",
+			"mono": "Geist Mono",
+			"size": { "xs": 11, "sm": 12, "md": 13, "lg": 15, "xl": 20, "xxl": 28 },
+			"line": { "xs": 14, "sm": 16, "md": 18, "lg": 20, "xl": 26, "xxl": 34 }
+		},
+		"space": { "1": 4, "2": 8, "3": 12, "4": 16, "5": 24, "6": 32, "7": 48, "8": 64 },
+		"radius": { "sm": 4, "md": 6, "lg": 8, "xl": 12 },
+		"control.height": 32,
+
+		"zeron": {
+			"window": "#131313",
+			"bar": { "hover": "#ececec14", "pressed": "#ececec24", "ink": "#b4b4b4" },
+			"sidebar": { "tint": "#ececec0b" },
+			"tab": { "selected": "#ececec14", "hover": "#ececec0d" },
+			"wall": { "scrim": "alpha({zeron.window}, 0.3)", "veil": "alpha({zeron.window}, 0.72)", "shadow": "0 0 0 0 #00000000" },
+			"card": { "glow": 0.5 },
+			// Code: the painting's tones lifted for the night. Pale cobalt for
+			// the words that shape it, the lagoon for strings, peach for types,
+			// coral for numbers.
+			"syntax": {
+				"text": "alpha({text.primary}, 0.92)",
+				"keyword": "#96bcef", "function": "#cddef5", "type": "#f4b880",
+				"string": "#86d0cb", "escape": "#c8ebe5", "regex": "#c8ebe5",
+				"number": "#f6927a", "constant": "#f6927a", "macro": "#e3a4c8",
+				"property": "#b9cbe6", "variable": "#e0e0e0", "attribute": "#f6c492",
+				"label": "#96bcef", "tag": "#7fa8f0",
+				"comment": "#838383", "operator": "#a6a6a6", "punctuation": "#8c8c8c",
+				"heading": "#96bcef", "link": "#96bcef", "url": "#989898",
+				"emphasis": "#f8d2aa", "strong": "#f7f7f7", "quote": "#bdbdbd",
+				"inserted": "#86d0cb", "deleted": "#f6927a", "hunk": "#96bcef", "meta": "#989898"
+			},
+			"pr": { "open": "#86d0cb", "merged": "#96bcef", "closed": "#f6927a", "draft": "#989898" },
+			"git": {
+				"modified": "#f4b880", "added": "#86d0cb", "untracked": "#96bcef",
+				"renamed": "#cddef5", "deleted": "#f6927a", "conflict": "#f6927a"
+			},
+			"files": { "light": 0, "dark": 1 },
+			"status": {
+				"working": "#96bcef", "connecting": "#cddef5", "waiting": "#989898",
+				"input": "#ececec", "approval": "#f4b880", "plan": "#b6a8f0",
+				"done": "#86d0cb", "failed": "#f6927a", "limited": "#f8a68a",
+				"woke": "#f6c492",
+				"dot": {
+					"working": "#96bcef", "connecting": "#cddef5", "waiting": "#989898",
+					"input": "#ececec", "approval": "#f4b880", "plan": "#b6a8f0",
+					"done": "#86d0cb", "failed": "#f6927a", "limited": "#f8a68a",
+					"woke": "#f6c492"
+				}
+			},
+			"edge": "#ececec14",
+			"highlight": "0 0 0 0 #00000000",
+			"lift": "0 1 3 0 #06060680",
+			"well": { "edge": "#ececec1a", "inset": "0 1 0 0 #060606cc" },
+			"switch": {
+				"track": "#ececec29",
+				"on": "{accent}",
+				"knob_lift": "0 1 3 0 #06060680"
+			},
+			"selected": {
+				"bg": "#ececec14",
+				"ring": "#ececec29",
+				"highlight": "0 0 0 0 #00000000",
+				"lift": "0 0 0 0 #00000000",
+				"flat": { "bg": "#ececec0f" }
+			},
+			// The way on: the paper white, the ink on it.
+			"primary": { "bg": "#ececec", "hover": "#f7f7f7", "active": "#dadada", "text": "#171717" },
+			"secondary": { "bg": "#ececec0f", "hover": "#ececec1c", "active": "#ececec29" },
+			"destructive": { "bg": "#c7503b", "hover": "#d65c46", "active": "#ad4231" },
+			"accent.active": "#2a59bd",
+			"menu": { "tint": "#14141440", "solid": "#222222", "shadow": "0 20 56 0 #0606068c", "selected": "#ececec12" },
+			"match": { "wash": "alpha({accent}, 0.38)" },
+			"field": { "bg": "#00000038", "glass": "#ececec0f", "glass_hover": "#ececec1a", "hover": "#0000004d", "edge": "#ececec1f", "edge_hover": "#ececec3d" },
+			"check": { "bg": "#131313", "edge": "#ececec47" },
+			"visual": { "series": { "teal": "#86d0cb", "amber": "#f4b880", "rose": "#f6927a", "violet": "#b6a8f0", "lime": "#c8ebe5", "sky": "#96bcef" } },
+			"tone": {
+				"info": { "ink": "#cddef5", "wash": "#96bcef1f", "edge": "#96bcef47" },
+				"success": { "ink": "#a8e0dc", "wash": "#2ca8ae24", "edge": "#2ca8ae4d" },
+				"warning": { "ink": "#f8d2aa", "wash": "#f4b8801f", "edge": "#f4b8804d" },
+				"danger": { "ink": "#fab8a2", "wash": "#f6927a24", "edge": "#f6927a52" },
+				"accent": { "ink": "#96bcef", "wash": "alpha({accent}, 0.22)", "edge": "alpha({accent}, 0.45)" }
+			},
+			"badge": { "wash": 0.16, "ink": 0.95 },
+			"review": { "approved": "#86d0cb", "changes": "#f6927a", "pending": "#f4b880" },
+			"checks": { "passing": "#86d0cb", "failing": "#f6927a", "running": "#f4b880" },
+			"diff": { "added": "#86d0cb", "removed": "#f6927a" },
+			"accents": { "default": "#3468d4", "zeron": "#4277e0", "orange": "#f8a68a", "amber": "#f4b880", "green": "#2ca8ae", "cyan": "#86d0cb", "blue": "#4e84e2", "pink": "#f6927a" },
+			"dialog": { "tint": "{zeron.menu.tint}", "shadow": "0 24 64 0 #060606a6" },
+			"drop": { "scrim": "#06060680" },
+			"lightbox": { "scrim": "#0f0f0feb", "shadow": "0 0 0 0 #00000000" },
+			// The composer: a card of black glass over the room (65%, as the
+			// graphite it replaced: 2026-11-18), a pale hairline.
+			"composer": { "tint": "#000000a6", "tray": { "tint": "{zeron.composer.tint}" }, "solid": "#0b0b0b", "edge": "#ececec24", "shadow": "0 14 40 0 #060606a6" },
+			"island": { "tint": "#1f1f1fbf" },
+			"palette": { "tint": "{zeron.menu.tint}" },
+			"settings": { "tint": "#ececec08", "note": "#ececec06", "comment": "#ececec0a" },
+			// The ink (ds/ink): the painting's seven tones, palest to darkest,
+			// and its peach (only where something needs you). Its dark end
+			// lifted for the night: a fan's tips keep 3:1 on the composer.
+			"ink": { "t0": "#e8eff9", "t1": "#cddef5", "t2": "#96bcef", "t3": "#7fa8f0", "t4": "#5b8de8", "t5": "#4e84e2", "t6": "#3d6fe0", "peach": "#f4b880" },
+			// The template's own (ds/dragon, the composer): the label
+			// strip's wash, and Send's arrow on its pale hub, lit and at rest.
+			"dragon": {
+				"strip": "#ececec05",
+				"send_ink": "#0e216c",
+				"send_rest": "#6f86b5"
+			}
+		}
+	}
+}

@@ -1,0 +1,195 @@
+{
+	// BLUE SEA DRAGON, light: the painting's own page. Cream paper (#fefbf4,
+	// the painting's ground), the ink its page writes in (#243d66), the
+	// dragon's cobalt as the accent and peach only where the painting puts
+	// it: flecks, selection, a warm note. Opaque: paper, not glass, so the
+	// glass and solid materials read the same. Corners small, as the page's
+	// control bar (8) and its buttons (4). Type stays Zeron's.
+	"name": "zeron-light",
+	"type": "light",
+	"extends": "zgx-light",
+	"tokens": {
+		"background": "#f4efe3",
+		"glass.tint": "#f4efe3",
+		"zeron.diff.sticky.tint": "#f4efe359",
+		"zeron.diff.sticky.solid": "{zeron.window}",
+		"popover.bg": "#fffdf8",
+		"surface": {
+			"sunken": "#243d660d",
+			"base": "#fefbf4",
+			"raised": "#fefbf4",
+			"overlay": "#fefbf4"
+		},
+		// Ink and its two softer steps, solid (an alpha of the ink fell
+		// under 4.5:1 on the paper).
+		"text": {
+			"primary": "#243d66",
+			"secondary": "#4f6488",
+			"tertiary": "#5f6b84",
+			"disabled": "alpha({text.primary}, 0.32)"
+		},
+		"border": "#243d6629",
+		"border.subtle": "#243d661a",
+		"border.strong": "#243d6640",
+		"accent": "#265ace",
+		"accent.hover": "#1f4fbb",
+		"accent.text": "#fefbf4",
+		"danger": "#b8432f",
+		"warning": "#9c561b",
+		"success": "#0b7083",
+		"info": "#265ace",
+		"hover": "#243d660b",
+		"pressed": "#243d6614",
+		"selection.item": "#fffdf8",
+		// Words selected: the peach of its back, the ink staying dark on it.
+		"selection": "#f4b88073",
+		"selection.inactive": "#243d661a",
+		"scrollbar": {
+			"track": "#00000000",
+			"thumb": "#243d6640",
+			"thumb.active": "#243d6670"
+		},
+		"caption.text": "{text.primary}",
+		"caption.text.hover": "{text.primary}",
+		"caption.text.inactive": "{text.secondary}",
+		"caption.hover": "{zeron.bar.hover}",
+		"caption.pressed": "#243d661a",
+		"caption.close": "#c84a33",
+		"caption.close.pressed": "#c84a33cc",
+		"caption.close.text": "#fefbf4",
+		"caption.close.text.pressed": "#fefbf4cc",
+		// The dim under a dialog: the ink's, light (grey turns paper muddy).
+		"backdrop": "#243d662e",
+		"focus.ring": "alpha({accent}, 0.6)",
+		// Shadows the ink's blue, never grey.
+		"shadow": {
+			"sm": "0 1 2 0 #243d6614",
+			"md": "0 4 12 0 #243d661a",
+			"lg": "0 12 32 0 #243d6624"
+		},
+		"font": {
+			"sans": "Geist",
+			"mono": "Geist Mono",
+			"size": { "xs": 11, "sm": 12, "md": 13, "lg": 15, "xl": 20, "xxl": 28 },
+			"line": { "xs": 14, "sm": 16, "md": 18, "lg": 20, "xl": 26, "xxl": 34 }
+		},
+		"space": { "1": 4, "2": 8, "3": 12, "4": 16, "5": 24, "6": 32, "7": 48, "8": 64 },
+		"radius": { "sm": 4, "md": 6, "lg": 8, "xl": 12 },
+		"control.height": 32,
+
+		"zeron": {
+			"window": "#f4efe3",
+			"solid": {
+				"secondary": "#4f6488",
+				"tertiary": "#5f6b84"
+			},
+			"bar": { "hover": "#243d660f", "pressed": "#243d661a", "ink": "#4f6488" },
+			"sidebar": { "tint": "#243d6608" },
+			"tab": { "selected": "#243d6614", "hover": "#243d660b" },
+			// Code: the painting's inks on its paper. Cobalt for the words
+			// that shape it, teal (the lagoon's) for strings, peach-brown for
+			// types, coral for numbers; structure the ink, fainter.
+			"syntax": {
+				"text": "alpha({text.primary}, 0.94)",
+				"keyword": "#183ca2", "function": "#265ace", "type": "#9c561b",
+				"string": "#0b7083", "escape": "#08586e", "regex": "#08586e",
+				"number": "#b8432f", "constant": "#b8432f", "macro": "#8a3f7a",
+				"property": "#3d5f99", "variable": "#243d66", "attribute": "#9c561b",
+				"label": "#265ace", "tag": "#183ca2",
+				"comment": "#7a869d", "operator": "#4f6488", "punctuation": "#5f6b84",
+				"heading": "#183ca2", "link": "#265ace", "url": "#5f6b84",
+				"emphasis": "#8a3f7a", "strong": "#9c561b", "quote": "#4f6488",
+				"inserted": "#0b7083", "deleted": "#b8432f", "hunk": "#265ace", "meta": "#5f6b84"
+			},
+			"edge": "#243d662e",
+			"mark": { "border": "#243d661c" },
+			"highlight": "0 0 0 0 #00000000",
+			"lift": "0 1 2 0 #243d6612",
+			"well": { "edge": "#243d6614", "inset": "0 1 0 0 #243d6612" },
+			"switch": {
+				"track": "#243d661f",
+				"on": "{accent}",
+				"knob_lift": "0 1 2 0 #243d662e"
+			},
+			"selected": {
+				"bg": "#fffdf8",
+				"ring": "#243d6633",
+				"highlight": "0 0 0 0 #00000000",
+				"lift": "0 0 0 0 #00000000",
+				// A row chosen: the ink, faint (the foot marks it).
+				"flat": { "bg": "#243d660f" }
+			},
+			"segmented": { "thumb": "#fffdf8" },
+			// The way on: the ink, paper on it.
+			"primary": { "bg": "#243d66", "hover": "#2e4b7a", "active": "#1b2f50", "text": "#fefbf4" },
+			"secondary": { "bg": "#243d660d", "hover": "#243d6617", "active": "#243d6621" },
+			"destructive": { "bg": "#b8432f", "hover": "#a33a28", "active": "#8c3121" },
+			"accent.active": "#183ca2",
+			"menu": { "tint": "#fefbf4", "solid": "#fefbf4", "shadow": "0 18 48 0 #243d6624", "selected": "#243d660f" },
+			"glyph": { "stroke": 1.45 },
+			"effort": {
+				"none": "#5f6b84",
+				"minimal": "#0b7083",
+				"low": "#3d5f99",
+				"medium": "#265ace",
+				"high": "#183ca2",
+				"xhigh": "#9c561b",
+				"max": "#b8432f"
+			},
+			"pr": { "open": "#0b7083", "merged": "#265ace", "closed": "#b8432f", "draft": "#5f6b84" },
+			"git": {
+				"modified": "#9c561b", "added": "#0b7083", "untracked": "#08586e",
+				"renamed": "#265ace", "deleted": "#b8432f", "conflict": "#b8432f"
+			},
+			// At work the ink; calling cobalt; approval peach; done teal;
+			// failed coral. Dots a step lighter, the painting's own tones.
+			"status": {
+				"working": "{text.secondary}", "connecting": "#265ace", "waiting": "#5f6b84",
+				"input": "#183ca2", "approval": "#9c561b", "plan": "#5b4fb0",
+				"done": "#0b7083", "failed": "#b8432f", "limited": "#b8632a",
+				"woke": "#9c561b",
+				"dot": {
+					"working": "{text.secondary}", "connecting": "#4e84e2", "waiting": "#96a1b5",
+					"input": "#265ace", "approval": "#eeaa68", "plan": "#7d70d0",
+					"done": "#2ca8ae", "failed": "#ec7662", "limited": "#f4b880",
+					"woke": "#f6c492"
+				}
+			},
+			"slider": { "tint": 0.3, "ring": 0.45 },
+			"drop": { "scrim": "#243d6633" },
+			"lightbox": { "scrim": "#f4efe3eb", "shadow": "0 10 40 0 #243d6629" },
+			// The composer: a card of the paper, a hairline of the ink, a
+			// soft shadow of it (ds/composer: its focus edge, the dragon's).
+			"composer": { "tint": "#fefbf4", "tray": { "tint": "{zeron.composer.tint}" }, "solid": "#fefbf4", "edge": "#243d662e", "shadow": "0 10 28 0 #243d661a" },
+			"island": { "tint": "#fefbf4" },
+			"palette": { "tint": "{zeron.menu.tint}" },
+			"settings": { "tint": "#243d660a", "note": "#243d6608", "comment": "#243d660d" },
+			"field": { "bg": "#fffdf8", "glass": "#fffdf8", "glass_hover": "#ffffff", "hover": "#ffffff", "edge": "#243d6624", "edge_hover": "#243d6640" },
+			"check": { "bg": "#fffdf8", "edge": "#243d6647" },
+			"visual": { "series": { "teal": "#0b7083", "amber": "#9c561b", "rose": "#b8432f", "violet": "#5b4fb0", "lime": "#2c7a4f", "sky": "#4e84e2" } },
+			"tone": {
+				"info": { "ink": "#183ca2", "wash": "#265ace14", "edge": "#265ace42" },
+				"success": { "ink": "#08586e", "wash": "#0b708314", "edge": "#0b708342" },
+				"warning": { "ink": "#8a4c16", "wash": "#eeaa6826", "edge": "#eeaa6866" },
+				"danger": { "ink": "#a33a28", "wash": "#b8432f14", "edge": "#b8432f42" },
+				"accent": { "ink": "{accent}", "wash": "alpha({accent}, 0.1)", "edge": "alpha({accent}, 0.28)" }
+			},
+			"badge": { "wash": 0.11, "ink": 1 },
+			"review": { "approved": "#0b7083", "changes": "#b8432f", "pending": "#9c561b" },
+			"checks": { "passing": "#0b7083", "failing": "#b8432f", "running": "#9c561b" },
+			"diff": { "added": "#08586e", "removed": "#a33a28" },
+			"accents": { "default": "#265ace", "zeron": "#265ace", "orange": "#b8632a", "amber": "#9c561b", "green": "#0b7083", "cyan": "#08586e", "blue": "#265ace", "pink": "#b8432f" },
+			"dialog": { "tint": "{zeron.menu.tint}", "shadow": "0 24 64 0 #243d662e" },
+			// The ink (ds/ink): the painting's seven tones, palest to darkest,
+			// and its peach (only where something needs you).
+			"ink": { "t0": "#e8eff9", "t1": "#cddef5", "t2": "#96bcef", "t3": "#4e84e2", "t4": "#265ace", "t5": "#183ca2", "t6": "#0e216c", "peach": "#f4b880" },
+			// The template's own (ds/dragon, the composer): the label
+			// strip's wash, and Send's arrow on its pale hub, lit and at rest.
+			"dragon": {
+				"strip": "#243d6606",
+				"send_ink": "#0e216c",
+				"send_rest": "#6f86b5"
+			}
+		}
+	}
+}
