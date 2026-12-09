@@ -1,13 +1,11 @@
-[▶ Watch Blue Sea Dragon in motion (41 s)]
-https://github.com/user-attachments/assets/dde7c43c-2755-4147-bbfb-dc707b5b0f38
-
-
-
 # Blue Sea Dragon
 
 An ink-painted look for Zeron. Koi swim under your chats, and sea creatures paint the sidebar, the composer and the side panel. It works in light and dark mode.
 
-![Blue Sea Dragon in dark mode](media/dark.webp)
+https://github.com/user-attachments/assets/3e0aa5b3-4b4b-482d-bc27-1270e54389b4
+
+
+
 
 ## Install
 
@@ -21,6 +19,7 @@ Made for Zeron 0.3.27.
 To go back to Zeron's own look, click **Use** on Zeron in **Templates**.
 
 ## New chat
+![Blue Sea Dragon in dark mode](media/dark.webp)
 
 ![A new chat in Blue Sea Dragon](media/new-chat.webp)
 
