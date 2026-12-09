@@ -1,12 +1,11 @@
 {
-	// BLUE SEA DRAGON, dark: the painting on graphite. The ground a plain
-	// neutral near-black (#171717), the text a neutral white, so blue lives
-	// only in the painted marks and the accent. The dragon's pale cobalt for
-	// links, peach and coral its warm notes, the lagoon's teal for what is
-	// done. Glass, as Zeron's own: the room a black tint over the desktop
-	// (78%, as the graphite it replaced: 2026-11-18), its surfaces faint
-	// washes on it, each with a solid twin for
-	// where nothing shows through. Corners as light's. Type stays Zeron's.
+	// BLUE SEA DRAGON, dark: the painting on black. The window is solid on
+	// every platform (ds/material.luau), so the shell paints zeron.window:
+	// black, as the ground. The text a neutral white, so blue lives only in
+	// the painted marks and the accent. The dragon's pale cobalt for links,
+	// peach and coral its warm notes, the lagoon's teal for what is done.
+	// Surfaces are faint washes, each with a solid twin. Corners as light's.
+	// Type stays Zeron's.
 	"name": "zeron-dark",
 	"type": "dark",
 	"extends": "zgx-dark",
@@ -76,7 +75,7 @@
 		"control.height": 32,
 
 		"zeron": {
-			"window": "#131313",
+			"window": "#000000",
 			"bar": { "hover": "#ececec14", "pressed": "#ececec24", "ink": "#b4b4b4" },
 			"sidebar": { "tint": "#ececec0b" },
 			"tab": { "selected": "#ececec14", "hover": "#ececec0d" },

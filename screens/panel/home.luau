@@ -182,119 +182,6 @@ local function place_of(sid: string): Place
 	}
 end
 
-local function info(sid: string, width: State<number>): Node
-	local at = place_of(sid)
-	local device, project, branch, away, elsewhere = at.device, at.project, at.branch, at.away, at.elsewhere
-	local branch_info = at.branch_info
-
-	-- Blue Sea Dragon: where it runs, one quiet line: the project › its branch,
-	-- and at its end what the branch adds over its base (the Git plugin's
-	-- +N −M, in the branch's slot); another machine's name before them.
-	local function sep(): Node
-		return ui.text { "›", shrink = 0, text_size = "$font.size.sm", color = "$text.disabled" }
-	end
-	local GAP = ui.raw(5, "the place line's words to their separators")
-	return ui.column {
-		id = "panel-home-info",
-		w_full = true,
-		gap = "$zeron.list.gap",
-		ui.row {
-			id = "panel-home-place",
-			w_full = true,
-			h = 29,
-			px = ui.raw(2, "project line inset"),
-			gap = "$space.3",
-			items = "center",
-			color = "$zeron.breakwater.quiet",
-			ui.show(elsewhere, ui.row {
-				id = "panel-home-device",
-				shrink = 1,
-				min_w = 0,
-				gap = GAP,
-				items = "center",
-				ui.text {
-					function(): string
-						local d = device()
-						return if d then d.name else locale.s("panel.home.unknown_device")
-					end,
-					literal = true,
-					min_w = 0,
-					truncate = true,
-					text_size = "$font.size.sm",
-				},
-				sep(),
-			}),
-			ui.text {
-				function(): string
-					local p = project()
-					return if p then p.name else locale.s("panel.home.no_project")
-				end,
-				id = "panel-home-project",
-				color = "$zeron.breakwater.title",
-				font = "$font.sans", weight = "$font.weight.semibold",
-				literal = true,
-				shrink = 1,
-				min_w = 0,
-				truncate = true,
-				text_size = function(): any return ui.raw(if width:get() <= 305 then 20 else 23, "Breakwater project title") end,
-				tooltip = Tooltip {
-					function(): string
-						local p = project()
-						return if p then p.path else ""
-					end,
-				},
-			},
-			ui.show(function(): boolean
-				return branch() ~= ""
-			end, ui.row {
-				shrink = 1,
-				min_w = 0,
-				gap = GAP,
-				items = "center",
-				Breakwater.mark("git-branch", 15),
-				ui.text {
-					branch,
-					id = "panel-home-branch",
-					literal = true,
-					min_w = 0,
-					truncate = true,
-					text_size = "$font.size.sm",
-					tooltip = Tooltip { branch },
-				},
-			}),
-			ui.div { grow = 1, min_w = 0 },
-			ui.show(function(): boolean
-				return branch() ~= ""
-			end, ui.row {
-				-- Plugins' part of the line (the Git plugin's +N −M): a slot no
-				-- plugin can offer, under Zeron's own name, given the branch.
-				id = "panel-home-branch-slot",
-				shrink = 0,
-				items = "center",
-				provide = { panel_branch = branch_info },
-				ui.slot("zeron.panel.branch", { direction = "row", items = "center" }),
-			}),
-			ui.show(away, ui.div {
-				role = "img",
-				shrink = 0,
-				label = locale.t("panel.home.away"),
-				tooltip = Tooltip { locale.t("panel.home.away") },
-				color = "$warning",
-				Icon { name = "wifi-off", size = 14 },
-			}),
-		},
-		-- Plugins' rows of their own under the branch (GitHub's pull
-		-- request), given the branch: no room of its own while empty (a row
-		-- added brings its own gap over it), so nothing moves.
-		ui.column {
-			id = "panel-home-details",
-			w_full = true,
-			provide = { panel_details = branch_info },
-			ui.slot("zeron.panel.details", { w_full = true }),
-		},
-	}
-end
-
 -- The project uses the clear band above the crab. Its branch and any remote
 -- device share a narrower column beside the claws. Plugin details sit below the wood.
 local HEAD_H = 150
@@ -485,8 +372,8 @@ local function colony_info(sid: string, width: State<number>): Node
 end
 
 
--- In the colony: the stem straight down a part with no members, on
--- through the gap under it.
+-- The stem straight down a part with no members, on through the gap
+-- under it.
 local function straight_stem(lane: () -> number): Node
 	local function zero(): number
 		return 0
@@ -500,12 +387,9 @@ local function straight_stem(lane: () -> number): Node
 		count = zero,
 	}
 end
--- A part shown while `shown` says: in the colony, while it's hidden, the
--- stem still runs through where it would be, so it never breaks.
-local function colony_part(lane: (() -> number)?, shown: () -> boolean, node: Node): Node
-	if not lane then
-		return ui.show(shown, node)
-	end
+-- A part shown while `shown` says: while it's hidden, the stem still runs
+-- through where it would be, so it never breaks.
+local function colony_part(lane: () -> number, shown: () -> boolean, node: Node): Node
 	return ui.column {
 		w_full = true,
 		ui.show(function(): boolean
@@ -515,9 +399,9 @@ local function colony_part(lane: (() -> number)?, shown: () -> boolean, node: No
 	}
 end
 
--- (`colony`: in the colony, its members' stem line: each action a
--- feeding polyp hanging off the stem, its name beside.)
-local function actions(props: Props, sid: string, colony: (() -> number)?): Node
+-- (`lane`: the members' stem line: each action a feeding polyp hanging
+-- off the stem, its name beside.)
+local function actions(props: Props, sid: string, lane: () -> number): Node
 	local function context(): { space: string, device: string, slot: string }?
 		local c = chat_of(sid)
 		if not c then
@@ -702,15 +586,9 @@ local function actions(props: Props, sid: string, colony: (() -> number)?): Node
 				return nil
 			end,
 		}
-		-- (Its fin mark: in the colony the member is its mark.)
-		if p.mark and not colony then
-			table.insert(box, p.mark)
-		end
+		-- (No fin mark: the member is its mark.)
 		for _, n in p.kids do
 			table.insert(box, n)
-		end
-		if not colony then
-			return ui.row(box)
 		end
 		box.h, box.max_w, box.h_full = nil, nil, true
 		box.grow, box.basis, box.min_w = 1, 0, 0
@@ -721,7 +599,7 @@ local function actions(props: Props, sid: string, colony: (() -> number)?): Node
 		return PanelHome.Member {
 			h = PanelHome.RUN_ROW,
 			kind = p.member,
-			lane = colony,
+			lane = lane,
 			y = PanelHome.NODE_Y,
 			seed = p.seed,
 			row = ui.row(box),
@@ -738,7 +616,7 @@ local function actions(props: Props, sid: string, colony: (() -> number)?): Node
 				return if live() then "polyp.run" else "polyp.idle"
 			end,
 			seed = #tostring(a:peek().id or ""),
-			color = if colony then "$text.primary" else nil,
+			color = "$text.primary",
 			label = function(): string
 				return locale.s(if editing_runs:get() then "panel.home.edit_named" else "panel.home.run_named", { name = a:get().name })
 			end,
@@ -837,7 +715,7 @@ local function actions(props: Props, sid: string, colony: (() -> number)?): Node
 			text,
 			literal = true,
 			w_full = true,
-			pl = if colony then ui.raw(PanelHome.TEXT_X, "the members' words' column") else "$space.2",
+			pl = ui.raw(PanelHome.TEXT_X, "the members' words' column"),
 			pr = "$space.2",
 			py = "$space.1",
 			wrap = true,
@@ -964,29 +842,25 @@ local function actions(props: Props, sid: string, colony: (() -> number)?): Node
 			literal = true,
 		},
 	}
-	local CHIP_GAP = if colony then 0 else ui.raw(4, "run chips' gap, on their line and between lines")
 	local function adding(): boolean
 		local s = now()
 		return editing_runs:get() or (s ~= nil and s.state == "ready" and #list:get() == 0)
 	end
-	local colony_stem: Node = if colony
-		then PanelHome.ColonyStem {
-			lane = colony,
-			first = function(): number
-				return 24 + ((ui.theme.get("zeron.list.gap") :: number?) or 2) + PanelHome.NODE_Y
-			end,
-			step = function(): number
-				return PanelHome.RUN_ROW
-			end,
-			count = function(): number
-				return #list:get() + #imports:get() + (if adding() then 1 else 0)
-			end,
-		}
-		else ui.div { absolute = true, w = 0, h = 0 }
-	-- (In the colony its rows come straight under its title, the stem's
-	-- nodes counted from there: what it's loading or why it failed below.)
+	local colony_stem = PanelHome.ColonyStem {
+		lane = lane,
+		first = function(): number
+			return 24 + ((ui.theme.get("zeron.list.gap") :: number?) or 2) + PanelHome.NODE_Y
+		end,
+		step = function(): number
+			return PanelHome.RUN_ROW
+		end,
+		count = function(): number
+			return #list:get() + #imports:get() + (if adding() then 1 else 0)
+		end,
+	}
+	-- (Its rows come straight under its title, the stem's nodes counted
+	-- from there: what it's loading or why it failed below.)
 	local heading = PanelHome.Heading {
-		colony = colony ~= nil,
 		label = "Run",
 		trail = ui.show(function(): boolean
 			local s = now()
@@ -1025,25 +899,19 @@ local function actions(props: Props, sid: string, colony: (() -> number)?): Node
 	local rows = ui.column {
 		id = "panel-home-action-chips",
 		w_full = true,
-		px = if colony then 0 else "$space.1",
-		gap = CHIP_GAP,
 		ui.each(list, action_row, {
 			key = function(a: any): string
 				return a.id
 			end,
-			direction = if colony then "column" else "row",
-			wrap = colony == nil,
+			direction = "column",
 			w_full = true,
-			gap = CHIP_GAP,
 		}),
 		ui.each(imports, import_row, {
 			key = function(d: any): string
 				return d.name
 			end,
-			direction = if colony then "column" else "row",
-			wrap = colony == nil,
+			direction = "column",
 			w_full = true,
-			gap = CHIP_GAP,
 		}),
 		-- Add action: while editing, or with none yet.
 		ui.show(adding, ui.row {
@@ -1060,7 +928,7 @@ local function actions(props: Props, sid: string, colony: (() -> number)?): Node
 					edit(nil)
 				end,
 				kids = {
-					ui.row { w = if colony then 14 else 20, h = 20, shrink = 0, items = "center", justify = "center", Icon { name = "plus", size = 14 } },
+					ui.row { w = 14, h = 20, shrink = 0, items = "center", justify = "center", Icon { name = "plus", size = 14 } },
 					ui.text { locale.t("panel.home.add_action"), min_w = 0, shrink = 1, truncate = true, text_size = "$font.size.md" },
 				},
 			},
@@ -1073,22 +941,20 @@ local function actions(props: Props, sid: string, colony: (() -> number)?): Node
 		local s = now()
 		return if s and s.snapshot and s.snapshot.issue then s.snapshot.issue else ""
 	end))
-	local column: { [any]: any } = { id = "panel-home-actions", w_full = true, gap = "$zeron.list.gap", colony_stem, heading }
-	for _, n in (if colony then { rows, loading_note, failed_note } else { loading_note, failed_note, rows }) do
-		table.insert(column, n)
-	end
-	table.insert(column, issue_note)
-	table.insert(column, ui.div { hook = false, editor, confirm_delete })
-	return colony_part(colony, function(): boolean
+	return colony_part(lane, function(): boolean
 		local s = now()
 		return ctx:get() ~= nil and not (s and s.state == "unsupported")
-	end, ui.column(column))
+	end, ui.column {
+		id = "panel-home-actions", w_full = true, gap = "$zeron.list.gap",
+		colony_stem, heading, rows, loading_note, failed_note, issue_note,
+		ui.div { hook = false, editor, confirm_delete },
+	})
 end
 
 
--- (`colony`: in the colony, its members' stem line: each port a fishing
--- tentacle let down from the stem, each chat a swimmer off it.)
-local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node, Node)
+-- (`lane`: the members' stem line: each port a fishing tentacle let down
+-- from the stem, each chat a swimmer off it.)
+local function lanes(props: Props, sid: string, lane: () -> number): (Node, Node)
 	local function fold(part: string): () -> boolean
 		return function(): boolean
 			return folds:get()[`{sid}/{part}`] ~= true
@@ -1367,8 +1233,8 @@ local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node,
 		end
 		return "swimmer.done"
 	end
-	-- (In the colony, a swimmer's middle: off the stem, down its row; the
-	-- chat's mark rides in its bell.)
+	-- (A swimmer's middle: off the stem, down its row; the chat's mark
+	-- rides in its bell.)
 	local SWIM_DX, SWIM_Y = -4, PanelHome.CHAT_ROW / 2
 	local function about(r: any): string
 		local bits = {}
@@ -1397,14 +1263,6 @@ local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node,
 			props.open_subagent(sid, r.lane.sub)
 		end
 	end
-	-- Each row has two single lines. A visible row supplies their actual
-	-- height, including the user's font metrics, to the offscreen rows.
-	local row_height = ui.use_state(53)
-	local function measure_row(size: { w: number, h: number })
-		if size.h > 0 and math.abs(size.h - row_height:peek()) > 0.01 then
-			row_height:set(size.h)
-		end
-	end
 	local function chat_row(_r: any, _i: State<number>, r: State<any>): Node
 		local hovered = ui.use_state(false)
 		local function mark_of(kind: string): Node
@@ -1422,18 +1280,18 @@ local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node,
 		local mark = ui.presence(function(): string
 			return r:get().kind
 		end, mark_of, { shrink = 0 })
+		-- The chat's words beside its swimmer; its mark rides in the
+		-- swimmer's bell (drawn over the art, out of the row).
 		local row: { [any]: any } = {
 				class = "panel-home-chat",
-				w_full = true,
+				h_full = true,
+				grow = 1,
+				basis = 0,
 				min_w = 0,
 				shrink = 0,
-				on_resize = measure_row,
-				pt = ui.raw(5, "a chat's row over its mark, as its words' cap"),
-				pb = ui.raw(8, "a chat's row under its second line"),
-				pl = ui.raw(6, "the mark's canvas is its pad wider than its box"),
+				pl = ui.raw(8, "a member's words past its hover's lead"),
 				pr = ui.raw(10, "a chat's corner to the row's edge"),
-				gap = ui.raw(9, "a chat's mark to its words, past the canvas's pad"),
-				items = "start",
+				items = "center",
 				rounded = PanelHome.ROW_RADIUS,
 				role = "button",
 				focusable = true,
@@ -1457,7 +1315,6 @@ local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node,
 					end
 					return nil
 				end,
-				mark,
 				ui.column {
 					grow = 1,
 					min_w = 0,
@@ -1522,42 +1379,28 @@ local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node,
 					},
 				},
 		}
-		local body: Node
-		if colony then
-			-- The chat's words beside its swimmer, its mark in the swimmer's
-			-- bell (drawn over the art, out of the row).
-			local lane = colony
-			table.remove(row, table.find(row, mark) :: number)
-			row.on_resize = nil
-			row.pt, row.pb = nil, nil
-			row.pl = ui.raw(8, "a member's words past its hover's lead")
-			row.h_full, row.grow, row.basis, row.min_w, row.w_full = true, 1, 0, 0, nil
-			row.items = "center"
-			body = PanelHome.Member {
-				h = PanelHome.CHAT_ROW,
-				kind = function(): string
-					return swimmer(r:get())
+		local body = PanelHome.Member {
+			h = PanelHome.CHAT_ROW,
+			kind = function(): string
+				return swimmer(r:get())
+			end,
+			lane = lane,
+			y = SWIM_Y,
+			dx = SWIM_DX,
+			seed = #tostring(r:peek().id or ""),
+			row = ui.row(row),
+			over = ui.row {
+				absolute = true,
+				left = function(): number
+					return lane() + SWIM_DX - 1 - 11
 				end,
-				lane = lane,
-				y = SWIM_Y,
-				dx = SWIM_DX,
-				seed = #tostring(r:peek().id or ""),
-				row = ui.row(row),
-				over = ui.row {
-					absolute = true,
-					left = function(): number
-						return lane() + SWIM_DX - 1 - 11
-					end,
-					top = SWIM_Y - 2 - 11,
-					w = 22,
-					h = 22,
-					aria_hidden = true,
-					mark,
-				},
-			}
-		else
-			body = ui.row(row)
-		end
+				top = SWIM_Y - 2 - 11,
+				w = 22,
+				h = 22,
+				aria_hidden = true,
+				mark,
+			},
+		}
 		return ContextMenu {
 			label = function(): string
 				return r:get().title
@@ -1576,7 +1419,7 @@ local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node,
 			body,
 		}
 	end
-	local chats_part = colony_part(colony, function(): boolean
+	local chats_part = colony_part(lane, function(): boolean
 		return #chats:get() > 0
 	end, ContextMenu {
 		label = "Chats",
@@ -1586,26 +1429,24 @@ local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node,
 			id = "panel-home-chats",
 			w_full = true,
 			gap = "$zeron.list.gap",
-			if colony
-				then PanelHome.ColonyStem {
-					lane = colony,
-					first = function(): number
-						return 24 + ((ui.theme.get("zeron.list.gap") :: number?) or 2) + SWIM_Y
-					end,
-					step = function(): number
-						return PanelHome.CHAT_ROW + ((ui.theme.get("zeron.list.gap") :: number?) or 2)
-					end,
-					count = function(): number
-						return #chats:get()
-					end,
-				}
-				else ui.div { absolute = true, w = 0, h = 0 },
-			PanelHome.Heading { label = "Chats", colony = colony ~= nil },
+			PanelHome.ColonyStem {
+				lane = lane,
+				first = function(): number
+					return 24 + ((ui.theme.get("zeron.list.gap") :: number?) or 2) + SWIM_Y
+				end,
+				step = function(): number
+					return PanelHome.CHAT_ROW + ((ui.theme.get("zeron.list.gap") :: number?) or 2)
+				end,
+				count = function(): number
+					return #chats:get()
+				end,
+			},
+			PanelHome.Heading { label = "Chats" },
 			ui.list {
 				data = chats, key = "id", row = chat_row, w_full = true, virtualize = "ancestor",
 				heights = function(): { number }
 					local count = #chats:get()
-					local height = if colony then PanelHome.CHAT_ROW else row_height:get()
+					local height = PanelHome.CHAT_ROW
 					local gap = (ui.theme.get("zeron.list.gap") :: number?) or 2
 					local rows = table.create(count, height + gap)
 					if count > 0 then rows[count] = height end
@@ -1618,12 +1459,10 @@ local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node,
 		id = "panel-home-lanes",
 		w_full = true,
 		gap = "$zeron.list.gap",
-		-- (In the colony, with none, the stem straight on through.)
-		if colony
-			then ui.show(function(): boolean
-				return #ports:get() == 0
-			end, straight_stem(colony))
-			else ui.div { absolute = true, w = 0, h = 0 },
+		-- (With none, the stem straight on through.)
+		ui.show(function(): boolean
+			return #ports:get() == 0
+		end, straight_stem(lane)),
 		ui.show(function(): boolean
 			return #ports:get() > 0
 		end, PanelHome.Lanes {
@@ -1636,7 +1475,7 @@ local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node,
 			expanded = shown_whole("ports"),
 			on_expand = show_whole("ports"),
 			flat = true,
-			colony = colony,
+			colony = lane,
 			tooltip = port_tip,
 			menu = port_menu,
 			items = function(): { any }
@@ -1658,10 +1497,10 @@ local function lanes(props: Props, sid: string, colony: (() -> number)?): (Node,
 			role = "status",
 			w_full = true,
 			h = 24,
-			pl = if colony then ui.raw(PanelHome.TEXT_X, "the members' words' column") else "$space.2",
+			pl = ui.raw(PanelHome.TEXT_X, "the members' words' column"),
 			pr = "$space.2",
 			items = "center",
-			if colony then straight_stem(colony) else ui.div { absolute = true, w = 0, h = 0 },
+			straight_stem(lane),
 			tooltip = Tooltip {
 				function(): string
 					return trouble:get() or ""
@@ -1737,34 +1576,6 @@ M.Page = ui.component(function(props: Props): Node
 	end
 	local letters: { [string]: () -> () } = {}
 	for _, c in choices do letters[c.key] = c.run end
-	-- Only a column-count change remounts the dock. Ordinary resizing just
-	-- adjusts the cell widths, keeping focus and the plugin's keyboard subscription.
-	local function grid_dock(): Node
-		return ui.presence(function(): string
-			return tostring(PanelHome.columns(width:get()))
-		end, function(key: string): Node
-			local columns = tonumber(key) :: number
-			local rows: { Node } = {}
-			local cells: { Node } = {}
-			for _, c in choices do
-				table.insert(cells, PanelHome.Choice { id = c.id, icon = c.icon, label = c.label, key = c.key, on_click = c.run })
-				if #cells == columns then
-					table.insert(rows, ui.row { w_full = true, gap = "$space.1", table.unpack(cells) })
-					cells = {}
-				end
-			end
-			table.insert(cells, ui.column {
-				grow = 1, basis = 0, min_w = 0,
-				ui.div { hook = "panel.empty", h = 0 },
-			})
-			table.insert(rows, ui.row { w_full = true, items = "start", gap = "$space.1", table.unpack(cells) })
-			return ui.column {
-				w_full = true, gap = "$space.1",
-				provide = { breakwater_width = width, breakwater_count = #choices },
-				table.unpack(rows),
-			}
-		end, { w_full = true })
-	end
 	-- The colony's openers: a bell each down the stem (PanelHome.Bell), then
 	-- plugins' (`hook:panel.empty`: Git's Changes and History, each a bell's
 	-- step, their column's gap taken out), then the bud where the next would
@@ -1787,12 +1598,16 @@ M.Page = ui.component(function(props: Props): Node
 		return ui.column {
 			id = "panel-home-open",
 			w_full = true,
-			provide = { breakwater_width = width, breakwater_count = #choices, colony_bells = true },
+			provide = { breakwater_width = width, breakwater_count = #choices },
 			Colony.Dock({
 				absolute = true, left = 0, top = 0, w_full = true,
 				bottom = ui.raw(-14, "the stem on through the gap below"),
 			}, function(): any
-				return { count = #choices + plugin_bells:get(), lane = PanelHome.LANE - PanelHome.inset(width:get()) }
+				return {
+					count = #choices + plugin_bells:get(),
+					lane = PanelHome.LANE - PanelHome.inset(width:get()),
+					capped = sid == nil,
+				}
 			end),
 			ui.div {
 				id = "panel-home-bells",
@@ -1828,40 +1643,30 @@ M.Page = ui.component(function(props: Props): Node
 	end)
 
 	local function pane(): number return width:get() end
-	-- The page's parts: as a colony (a session's panel), or as Breakwater's
-	-- grid and lists.
-	local function block(colony: boolean): Node
+	-- The page's parts, always as a colony: the bells, and with a chat open
+	-- its place (the crab) above them and its members below.
+	local function block(): Node
 		local parts: { Node } = {}
 		local chats: Node? = nil
 		local ports: Node? = nil
-		local lane = if colony then function(): number
+		local function lane(): number
 			return PanelHome.member_lane(width:get())
-		end else nil
+		end
 		if sid then
-			table.insert(parts, if colony then colony_info(sid, width) else info(sid, width))
+			table.insert(parts, colony_info(sid, width))
 			chats, ports = lanes(props, sid, lane)
 		end
-		if colony then
-			table.insert(parts, colony_dock())
-		else
-			table.insert(parts, ui.column {
-				id = "panel-home-open", w_full = true, gap = ui.raw(3, "dock title to cells"),
-				PanelHome.Heading { label = "Open here" }, grid_dock(),
-			})
-		end
+		table.insert(parts, colony_dock())
 		if sid then table.insert(parts, actions(props, sid, lane)) end
 		if ports then table.insert(parts, ports) end
 		if chats then table.insert(parts, chats) end
-		if lane then table.insert(parts, PanelHome.ColonyTail(lane)) end
+		table.insert(parts, PanelHome.ColonyTail(lane))
 		return ui.column {
 			id = "panel-home-block", w_full = true, max_w = 600, shrink = 0,
-			grow = if colony then 1 else nil,
+			grow = 1,
 			px = function(): any return ui.raw(PanelHome.inset(pane()), "Breakwater page gutter") end,
 			pt = ui.raw(22, "space below the tab strip"), pb = "$space.3", gap = ui.raw(14, "space between Breakwater sections"), table.unpack(parts),
 		}
-	end
-	local function colony(): boolean
-		return sid ~= nil
 	end
 	return ui.scroll {
 		id = "panel-empty", role = "group", label = locale.t("panel.home.label"),
@@ -1876,22 +1681,16 @@ M.Page = ui.component(function(props: Props): Node
 		ui.column {
 			w_full = true, min_h = function(): number return viewport_height:get() end,
 			items = "center", justify = "between",
-			ui.show(colony, function(): Node
-				return ui.div {
-					absolute = true, left = 0, right = 0, top = 0, bottom = 0,
-					pointer_events = "none", aria_hidden = true,
-					HarnessArt.Waterline({
-						absolute = true, left = 4 - HarnessArt.WATER_W / 2,
-						top = 0, bottom = 0, w = HarnessArt.WATER_W,
-					}, { flip = true, capped = true }),
-					HarnessArt.PanelRim({ absolute = true, left = 0, right = 0, top = 2, h = 73 }, pane),
-				}
-			end),
-			ui.show(colony, function(): Node
-				return block(true)
-			end, function(): Node
-				return block(false)
-			end),
+			ui.div {
+				absolute = true, left = 0, right = 0, top = 0, bottom = 0,
+				pointer_events = "none", aria_hidden = true,
+				HarnessArt.Waterline({
+					absolute = true, left = 4 - HarnessArt.WATER_W / 2,
+					top = 0, bottom = 0, w = HarnessArt.WATER_W,
+				}, { flip = true, capped = true }),
+				HarnessArt.PanelRim({ absolute = true, left = 0, right = 0, top = 2, h = 73 }, pane),
+			},
+			block(),
 			MoonJelly(pane),
 		},
 	}

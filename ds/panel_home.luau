@@ -2,14 +2,14 @@
 -- The pieces of a session's panel home (screens/panel/home): the right
 -- panel's page while no tab is in front. What the session is (its device,
 -- project and branch), the project's run actions, what can open here (each
--- with the one key that opens it), and the session's lanes, folded.
--- Breakwater groups the opening shortcuts in a dock above the run and port rows.
+-- with the one key that opens it), and the session's lanes, folded. The
+-- openers ride in swimming bells down the colony's stem.
 --
 --   PanelHome.Row { icon = name | Node, label, trail?, on_click?, id?,
 --                   tooltip?, tone? }     a row: interactive with `on_click`
---   PanelHome.Choice { id, icon, label, key, on_click }   what opens here,
---                                         its painted mark and shortcut key
---   PanelHome.Heading { label, trail? }   a part's title
+--   PanelHome.Choice { id, icon, label, key, on_click }   a plugin's
+--                                         opener: a bell after the core ones
+--   PanelHome.Heading { label, trail? }   a colony part's title
 --   PanelHome.Lanes { id, list, label, icon, open, on_toggle, items, name,
 --                     on_open, expanded, on_expand, harness?,
 --                     working_first?, options? }
@@ -21,7 +21,7 @@
 --                                         its title, a secondary click on it)
 --   PanelHome.inner(inset)                a corner `inset` in from a row's
 --
--- Plugins' rows on the page (`hook:panel.empty`) take `Choice` for the
+-- Plugins' openers on the page (`hook:panel.empty`) take `Choice` for the
 -- same look: a plugin is lent the design system.
 
 local Icon = require("@self/icon")
@@ -101,7 +101,7 @@ function M.Row(props: RowProps): Node
 		color = if muted then "$text.secondary" else "$text.primary",
 		theme = { radius = { sm = control.nest(M.ROW_RADIUS, (h - 20) / 2) } },
 		glyph(props.icon, props.lead, muted),
-		ui.text { props.label, grow = 1, min_w = 0, truncate = true, text_size = "$font.size.md" },
+		ui.text { props.label, literal = true, grow = 1, min_w = 0, truncate = true, text_size = "$font.size.md" },
 		props.trail,
 	}
 	if props.on_click then
@@ -132,14 +132,8 @@ end
 
 export type ChoiceProps = { id: string, icon: Icon.Name, label: string | Message, key: string, on_click: () -> () }
 
--- Core and plugin shortcuts share the same cell and the plugin retains its callbacks.
-function M.columns(width: number): number return if width <= 305 then 3 else 4 end
+-- The page's gutter, narrower in a narrow panel.
 function M.inset(width: number): number return if width <= 305 then 11 else 18 end
-local function cell_height(width: number): number return if width >= 457 then 59 else 53 end
-local function cell_width(width: number): number
-	local columns = M.columns(width)
-	return math.max(1, (math.min(width, 600) - 2 * M.inset(width) - 4 * (columns - 1)) / columns)
-end
 
 -- Blue Sea Dragon's colony: the openers
 -- ride in swimming bells, alternating down the colony's stem from the
@@ -233,67 +227,17 @@ function M.Bell(props: { choice: ChoiceProps, index: number, pane: () -> number 
 	return bell_card(props.choice, props.index, props.pane, said_of(props.choice), M.bell_y(props.index) - M.BELL_H / 2)
 end
 
+-- A plugin's opener: its bell after the core ones (Git's History after
+-- its Changes), standing in a row a step tall.
 local ChoiceCell = ui.component(function(input: { choice: ChoiceProps }): Node
 	local props = input.choice
 	local width = ui.use_context("breakwater_width")
 	local core_count = ui.use_context("breakwater_count", 0)
-	local colony = ui.use_context("colony_bells", false)
 	local function pane(): number return if width then width:get() else 380 end
-	local function cell(): number return cell_width(pane()) end
-	local function height(): number return cell_height(pane()) end
-	local said = said_of(props)
-	if colony then
-		-- A plugin's opener in the colony: its bell after the core ones
-		-- (Git's History after its Changes), standing in a row a step tall.
-		local index = core_count + (if props.id == "git-open-history" then 1 else 0)
-		return ui.div {
-			w_full = true, h = M.BELL_STEP, shrink = 0, pointer_events = "none",
-			bell_card(props, index, pane, said, (M.BELL_STEP - M.BELL_H) / 2),
-		}
-	end
-	local card = ui.column {
-		id = props.id, class = "panel-home-choice", role = "button", label = props.label,
-		focusable = true, cursor = "pointer", w = cell, h = height, shrink = 0, min_w = 0,
-		pl = ui.raw(7, "dock mark inset"), pr = ui.raw(5, "dock key inset"), gap = ui.raw(2, "mark above the shortcut name"), justify = "center", items = "start",
-		rounded = ui.raw(5, "dock corner"), border = 1, border_color = "$zeron.breakwater.edge", color = "$zeron.breakwater.body",
-		hover = { bg = "$zeron.breakwater.hover" }, focus = control.ring,
-		tooltip = Tooltip { said :: any }, tooltip_placement = require("@self/icon_button").placement("bottom"),
-		on_click = props.on_click,
-		on_key = function(e: any): boolean?
-			if (e.key == "Enter" or e.key == " ") and not (e.cmd or e.ctrl or e.alt) then
-				props.on_click()
-				return true
-			end
-			return nil
-		end,
-		Breakwater.mark(props.icon :: string, 22) or Icon { name = props.icon, size = 20 },
-		ui.text { props.label, min_w = 0, w_full = true, truncate = true, text_size = "$font.size.sm" },
-		ui.text { props.key, absolute = true, top = 4, right = 5, font = "$font.mono",
-			text_size = ui.raw(10, "small shortcut letter"), color = "$zeron.breakwater.quiet", aria_hidden = true, pointer_events = "none" },
-	}
-	if not width or (props.id ~= "git-open-changes" and props.id ~= "git-open-history") then
-		return card
-	end
-
-	-- Git contributes a column containing both buttons. The first reserves their
-	-- shared row(s); the second is placed in the next grid cell inside that column.
-	local function wraps(): boolean
-		local columns = M.columns(pane())
-		return core_count % columns == columns - 1
-	end
-	if props.id == "git-open-changes" then
-		return ui.div { w_full = true, h = function(): number
-			return if wraps() then 2 * height() + 4 else height()
-		end, pointer_events = "none", card }
-	end
+	local index = core_count + (if props.id == "git-open-history" then 1 else 0)
 	return ui.div {
-		absolute = true, w = cell, h = height,
-		left = function(): number
-			local step = cell() + 4
-			return if wraps() then -(M.columns(pane()) - 1) * step else step
-		end,
-		top = function(): number return if wraps() then height() + 4 else 0 end,
-		card,
+		w_full = true, h = M.BELL_STEP, shrink = 0, pointer_events = "none",
+		bell_card(props, index, pane, said_of(props), (M.BELL_STEP - M.BELL_H) / 2),
 	}
 end)
 
@@ -301,25 +245,15 @@ function M.Choice(props: ChoiceProps): Node
 	return ChoiceCell { choice = props }
 end
 
--- (`colony`: a colony part's title, quieter, over its members' words.)
-function M.Heading(props: { label: string | Message | () -> string, trail: Node?, colony: boolean? }): Node
-	if props.colony then
-		return ui.row {
-			w_full = true,
-			h = 24,
-			pl = ui.raw(M.TEXT_X, "the members' words' column"),
-			items = "center",
-			gap = "$space.2",
-			ui.text { props.label, grow = 1, min_w = 0, truncate = true, font = "$font.sans", text_size = "$font.size.sm", weight = "$font.weight.medium", color = "$zeron.breakwater.quiet" },
-			props.trail,
-		}
-	end
+-- A colony part's title, quieter, over its members' words.
+function M.Heading(props: { label: string | Message | () -> string, trail: Node? }): Node
 	return ui.row {
 		w_full = true,
 		h = 24,
+		pl = ui.raw(M.TEXT_X, "the members' words' column"),
 		items = "center",
 		gap = "$space.2",
-		ui.text { props.label, grow = 1, min_w = 0, truncate = true, font = "$font.sans", text_size = "$font.size.md", weight = "$font.weight.semibold", color = "$zeron.breakwater.title" },
+		ui.text { props.label, literal = true, grow = 1, min_w = 0, truncate = true, font = "$font.sans", text_size = "$font.size.sm", weight = "$font.weight.medium", color = "$zeron.breakwater.quiet" },
 		props.trail,
 	}
 end
@@ -1200,7 +1134,7 @@ function M.Lanes(props: LanesProps): Node
 					end
 					return nil
 				end,
-				ui.text { props.label, grow = 1, font = "$font.sans",
+				ui.text { props.label, literal = true, grow = 1, font = "$font.sans",
 					text_size = if props.colony then "$font.size.sm" else "$font.size.md",
 					weight = if props.colony then "$font.weight.medium" else "$font.weight.semibold",
 					color = if props.colony then "$zeron.breakwater.quiet" else "$zeron.breakwater.title" },

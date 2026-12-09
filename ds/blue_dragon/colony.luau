@@ -187,8 +187,10 @@ end
 --
 -- Its frame: the dock's (the block's width inside its padding), from the
 -- dock's top. params[0]: how many bells, the members' line (x), the
--- clock's offset, whether it stands still. ds/panel_home places the
--- bells' cells by the same measures.
+-- clock's offset, whether it stands still; params[1].x: whether no crab
+-- heads the stem (no chat open), so it fades in under the surface instead
+-- of running on from the log. ds/panel_home places the bells' cells by
+-- the same measures.
 
 local BELL_TOP, BELL_STEP, TURN = 27, 31, 48
 M.BELL_TOP, M.BELL_STEP, M.TURN = BELL_TOP, BELL_STEP, TURN
@@ -233,6 +235,9 @@ fn layer(input: LayerInput) -> vec4<f32> {
         dx = (p.x-(sx+(lane-sx)*s))/sqrt(1.0+slope*slope);
     }
     var col = colony_stem(dx,px);
+    if input.params[1].x > 0.5 {
+        col *= smoothstep(0.0,$CAP,p.y);
+    }
     let bud = p-vec2<f32>(sx,yn);
     if count-2.0*floor(count*0.5) < 0.5 {
         col = colony_over(col,colony_piece(bud,$BUD_L_R,$BUD_L_B,foot));
@@ -249,7 +254,7 @@ fn layer(input: LayerInput) -> vec4<f32> {
     return colony_out(col);
 }
 ]], {
-	TOP = n(BELL_TOP), STEP = n(BELL_STEP), TURN = n(TURN),
+	TOP = n(BELL_TOP), STEP = n(BELL_STEP), TURN = n(TURN), CAP = n(12),
 	BELL_L_R = rect("bell.l"), BELL_L_B = box("bell.l"), BELL_R_R = rect("bell.r"), BELL_R_B = box("bell.r"),
 	BUD_L_R = rect("bellbud.l"), BUD_L_B = box("bellbud.l"), BUD_R_R = rect("bellbud.r"), BUD_R_B = box("bellbud.r"),
 })
@@ -267,7 +272,10 @@ local function dock(values: () -> any): Node
 			layer_clock = true, layer_shader = dock_shader,
 			layer_params = function(): { { number } }
 				local v = values() or {}
-				return { { v.count or 0, v.lane or 38, offset:get(), if motion.reduced() then 1 else 0 } }
+				return {
+					{ v.count or 0, v.lane or 38, offset:get(), if motion.reduced() then 1 else 0 },
+					{ if v.capped then 1 else 0, 0, 0, 0 },
+				}
 			end,
 			on_visible = seen,
 		}

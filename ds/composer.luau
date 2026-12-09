@@ -895,6 +895,7 @@ local function place_line(p: Place): { Child }
 	return {
 		ui.text {
 			name,
+			literal = true,
 			ref = natural,
 			absolute = true,
 			left = 0,
@@ -905,6 +906,7 @@ local function place_line(p: Place): { Child }
 		},
 		ui.text {
 			p.branch,
+			literal = true,
 			ref = branch_natural,
 			absolute = true,
 			left = 0,
@@ -915,6 +917,7 @@ local function place_line(p: Place): { Child }
 		},
 		ui.text {
 			device_name,
+			literal = true,
 			ref = device_natural,
 			absolute = true,
 			left = 0,

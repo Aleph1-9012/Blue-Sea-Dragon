@@ -14,7 +14,7 @@ https://github.com/user-attachments/assets/3e0aa5b3-4b4b-482d-bc27-1270e54389b4
 3. Zeron shows who made it. Click **Install** again.
 4. Click **Use** on Blue Sea Dragon. If a bar asks, click **Keep**.
 
-Made for Zeron 0.3.27.
+Made for Zeron 0.3.28.
 
 To go back to Zeron's own look, click **Use** on Zeron in **Templates**.
 
