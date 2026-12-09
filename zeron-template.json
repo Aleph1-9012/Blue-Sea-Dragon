@@ -1,8 +1,8 @@
 {
   "id": "blue-sea-dragon",
   "name": "Blue Sea Dragon",
-  "description": "The complete Blue Sea Dragon interface with its koi pond, Cerata activity rail, painted composer, crab and Electric Orchid jellyfish.",
+  "description": "An ink-painted look for Zeron, with koi and sea creatures.",
   "author": "Aleph1",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "zeron_version": "0.3.28"
 }
