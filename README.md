@@ -1,4 +1,7 @@
-[▶ Watch Blue Sea Dragon in motion (41 s)](media/demo.mp4)
+[▶ Watch Blue Sea Dragon in motion (41 s)]
+https://github.com/user-attachments/assets/dde7c43c-2755-4147-bbfb-dc707b5b0f38
+
+
 
 # Blue Sea Dragon
 
