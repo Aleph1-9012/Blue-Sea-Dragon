@@ -27,11 +27,16 @@ To go back to Zeron's own look, click **Use** on Zeron in **Templates**.
 
 ![Blue Sea Dragon in light mode](media/light.webp)
 
+## Boot menu
+
+The pond also comes as a GRUB theme, with koi that swim while your computer waits to boot. See [grub/](grub/README.md).
+
 ## What's in this repo
 
 - `blue-sea-dragon.zeron-template` is the file Zeron installs.
 - `ds/`, `screens/` and `assets/` are the same template as plain files, so you can read what you install.
+- `grub/` is the GRUB boot menu theme.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Parts are adapted from Zeron's interface (MIT, Copyright (c) 2026 Wing).
+MIT, see [LICENSE](LICENSE). Parts are adapted from Zeron's interface (MIT, Copyright (c) 2026 Wing). The GRUB theme's pond module and fonts have their own licenses, listed in [grub/README.md](grub/README.md#license).
