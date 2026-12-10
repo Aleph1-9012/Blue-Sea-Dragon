@@ -88,7 +88,7 @@ local GLYPH: { [Kind]: Icon.Name } = {
 
 local TREE = tree_line.TREE
 local LOADER = TREE.loader
-local TRUNK, BEND, BRANCH_END = TREE.trunk, TREE.bend, TREE.tip
+local TRUNK, BRANCH_END = TREE.trunk, TREE.tip
 local GLYPH_LEFT, GLYPH_SIZE = TREE.glyph_left, TREE.glyph
 local GUTTER = TREE.gutter
 local ROW, HEADER = TREE.row, TREE.header
@@ -236,17 +236,6 @@ local function target_line(now: () -> Tool): Node
 			color = "$text.primary",
 		},
 	}
-end
-
-local BRANCHES: { [string]: any } = {}
-local function branch_of(h: number, on: boolean): any
-	local k = `{h}:{on}`
-	local path = BRANCHES[k]
-	if path == nil then
-		path = tree_line.branch { x = TRUNK, mid = ROW / 2, tip = BRANCH_END, h = h, bend = BEND, on = on }
-		kept_set(BRANCHES, k, path)
-	end
-	return path
 end
 
 local CALLS_OPEN = ui.state("activity_calls_open", {} :: { [string]: boolean })

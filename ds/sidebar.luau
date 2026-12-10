@@ -375,63 +375,6 @@ local function fades(props: ContainerProps, shown: () -> boolean): ContainerProp
 	return props
 end
 
-local function folds(
-	props: ContainerProps,
-	shown: () -> boolean,
-	tall: () -> number,
-	low: number?,
-	fade: boolean?,
-	together: boolean?
-): ContainerProps
-	local el: Element? = nil
-	local rest = low or 0
-	local fading = fade ~= false
-	local was_on = shown()
-	local was_h = if was_on then tall() else rest
-	ui.effect(function()
-		local on = shown()
-		local h = if on then tall() else rest
-		if on == was_on and h == was_h then
-			return
-		end
-		was_on, was_h = on, h
-		local target = el
-		if not target then
-			return
-		end
-		if together then
-			local opacity: Tween? = if fading
-				then { to = if on then 1 else 0, duration = if on then OPEN else CLOSE, ease = SLIDE.ease }
-				else nil
-			anime.animate(target, motion.params({
-				h = { to = h, duration = if on then OPEN else CLOSE, ease = SLIDE.ease },
-				opacity = opacity,
-			}))
-		elseif on then
-			local opacity: Tween? = if fading then { to = 1, duration = COME, delay = COME_AFTER } else nil
-			anime.animate(target, motion.params({
-				h = { to = h, duration = OPEN, ease = SLIDE.ease },
-				opacity = opacity,
-			}))
-		else
-			local opacity: Tween? = if fading then { to = 0, duration = GO } else nil
-			anime.animate(target, motion.params({
-				opacity = opacity,
-				h = { to = h, duration = CLOSE, delay = CLOSE_AFTER, ease = SLIDE.ease },
-			}))
-		end
-	end)
-	local on = shown()
-	props.h = if on then tall() else rest
-	props.opacity = if on or not fading then 1 else 0
-	props.overflow = "hidden"
-	props.shrink = 0
-	props.on_mount = function(e: Element)
-		el = e
-	end
-	return props
-end
-
 local function group_tile(hue: string | { bg: string, ink: string } | () -> string?, inside: Node, sessions: Sessions, hidden: () -> boolean, src: (string | () -> string?)?, emoji: (() -> string?)?, project: string?): Node
 	local function badge(kind: status.Kind): Node
 		return ui.div {
@@ -1530,6 +1473,10 @@ return ui.component(function(props: Props): Node
 			end,
 			selected = chosen,
 			has_art_lane = function(): boolean return working() or timeline() ~= nil end,
+			-- In Activity, the open fan's branches hold the chosen chat.
+			held = function(): boolean
+				return timeline() ~= nil
+			end,
 			status = function(): string?
 				return cur().status
 			end,

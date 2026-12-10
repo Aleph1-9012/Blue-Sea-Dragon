@@ -5,6 +5,7 @@ local FadeText = require("@ds/fade_text")
 local layer_shader = require("./atlas_shader")("paint")
 local paint_bitmap = require("./paint_bitmap")
 local paint = require("./harness_paint/activity_cerata")
+local motion = require("@ds/motion")
 
 local bitmap = paint_bitmap(function()
 	return paint
@@ -15,20 +16,43 @@ local function ready(): boolean
 end
 
 -- Static art. Selection, theme and layout change the sampled rectangle. No frame timer.
+-- params[1]: the fan's painted height. params[2]: its painted width (0: the
+-- box's), its tuft's place (u, v), and the box's width fully grown, over the
+-- painted width: the box widens as its spikes grow, so its width says how far.
 local SOURCE = [[
 fn layer(input: LayerInput) -> vec4<f32> {
 	let rect = input.params[0];
-	var uv = clamp(input.p / max(input.size, vec2(1.0)), vec2(0.0), vec2(1.0));
-	// Keep a fan at its painted height. Only its vertical strand extends.
 	let fan_height = input.params[1].x;
-	if (fan_height > 0.0 && input.size.y > fan_height) {
-		let inset = 0.5 * (input.size.y - fan_height);
-		uv.y = clamp(input.p.y - inset, 0.5, fan_height - 0.5) / fan_height;
+	let g = input.params[2];
+	let fw = select(max(input.size.x, 1.0), g.x, g.x > 0.0);
+	// How far grown: how far the box is past the painting's width, of the most.
+	let grown = select(0.0, clamp((input.size.x / fw - 1.0) / max(g.w - 1.0, 0.01), 0.0, 1.0), g.x > 0.0);
+	// Keep a fan at its painted height. Only its vertical strand extends.
+	let tall = fan_height > 0.0 && input.size.y > fan_height;
+	let fh = select(max(input.size.y, 1.0), fan_height, tall);
+	var q = vec2(input.p.x, input.p.y - 0.5 * (input.size.y - fh));
+	// Grown, the spikes reach out from the tuft: the painting widened about
+	// it, from just before it rightward, so the stem and stalk stay put.
+	if grown > 0.0 {
+		let t = vec2(g.y * fw, g.z * fh);
+		let k = grown * smoothstep(t.x - 4.0, t.x + 8.0, q.x);
+		q = t + (q - t) / vec2(1.0 + 0.45 * k, 1.0 + 0.2 * k);
+	}
+	var uv = q / vec2(fw, fh);
+	if uv.x < 0.0 || uv.x > 1.0 {
+		return vec4(0.0);
+	}
+	if uv.y < 0.0 || uv.y > 1.0 {
+		if tall && uv.x > 0.35 {
+			return vec4(0.0);
+		}
+		uv.y = clamp(uv.y, 0.5 / fh, 1.0 - 0.5 / fh);
 	}
 	return zgx_paint(rect.xy + uv * rect.zw);
 }
 ]]
-local function painted(box: { [any]: any }, name: string | () -> string, themed: boolean?, fan_height: number?): Node
+local NO_GROWTH = { 0, 0, 0, 0 }
+local function painted(box: { [any]: any }, name: string | () -> string, themed: boolean?, fan_height: number?, growth: (() -> { number })?): Node
 	return ui.show(ready, function(): Node
 		if shader == nil then
 			shader = layer_shader(SOURCE, { images = { paint = bitmap() } })
@@ -41,7 +65,7 @@ local function painted(box: { [any]: any }, name: string | () -> string, themed:
 			if themed then
 				key = (if Art.paper() then "light/" else "dark/") .. key
 			end
-			return { paint.rects[key], { fan_height or 0, 0, 0, 0 } }
+			return { paint.rects[key], { fan_height or 0, 0, 0, 0 }, if growth then growth() else NO_GROWTH }
 		end
 		return ui.div(box)
 	end)
@@ -49,9 +73,9 @@ end
 
 local M = {}
 
-local function sprite(box: { [any]: any }, name: string | () -> string, themed: boolean?, fan_height: number?): Node
+local function sprite(box: { [any]: any }, name: string | () -> string, themed: boolean?, fan_height: number?, growth: (() -> { number })?): Node
 	return Art.paint(box, function(): Node
-		return painted(Art.fill(), name, themed, fan_height)
+		return painted(Art.fill(), name, themed, fan_height, growth)
 	end)
 end
 
@@ -61,6 +85,12 @@ M.TAIL_HEIGHT = 17
 function M.gutter(width: number): number
 	return math.clamp(49 + (width - 280) / 4, 49, 64)
 end
+-- Where each open fan's tuft sits in its painting (u, v), its spikes'
+-- root when they grow out to a chosen chat.
+local TUFT: { { number } } = { { 0.56, 0.42 }, { 0.535, 0.56 }, { 0.536, 0.52 }, { 0.467, 0.435 } }
+-- How far past the fan's painting its grown spikes can reach.
+local GROWN_ROOM = 1.4
+local GROW = { duration = 320, ease = "out(3)" }
 function M.row_height(compact: boolean): number
 	return if compact then 32 else 50
 end
@@ -170,11 +200,19 @@ function M.PaintRow(props: { frame: () -> number, width: () -> number, selected:
 	local function fan(): string
 		return "fan" .. tostring(props.frame()) .. (if props.selected() then "-open" else "")
 	end
+	-- Chosen, its spikes grow out over the chat's pool and hold it: the
+	-- fan's box widens (eased), and the shader grows them by as much.
+	local function growth(): { number }
+		local tuft = TUFT[props.frame()] or TUFT[1]
+		return { M.gutter(props.width()), tuft[1], tuft[2], GROWN_ROOM }
+	end
 	return ui.div {
 		class = "cerata-activity-paint", absolute = true, left = 0, right = 0, top = 0, bottom = 0,
 		pointer_events = "none", aria_hidden = true,
-		sprite({ absolute = true, left = 0, top = 0, bottom = 0, w = function(): number return M.gutter(props.width()) end,
-			opacity = function(): number return if props.selected() or props.hovered:get() then 1 else .88 end }, fan, true, FAN_HEIGHT),
+		sprite({ absolute = true, left = 0, top = 0, bottom = 0, w = motion.tween(ui.computed(function(): number
+				return M.gutter(props.width()) * (if props.selected() then GROWN_ROOM else 1)
+			end), GROW),
+			opacity = function(): number return if props.selected() or props.hovered:get() then 1 else .88 end }, fan, true, FAN_HEIGHT, growth),
 	}
 end
 
