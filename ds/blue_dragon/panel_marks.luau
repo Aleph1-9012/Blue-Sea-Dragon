@@ -16,8 +16,6 @@
 --   file   File: a page laid in dry brush, lines scraped pale through it.
 --   web    Browser: a moon jelly from above, its canals the globe's lines,
 --          violet horseshoes, a blotted fringe. Loading, the bell pulses.
---   run    Run: a fin of rays drawn to a point, to the right. Running, its
---          rays beat.
 --   git    Changes: a banded plus over a coral minus.
 --   history  History (Git's): a commit on its line, a wet egg on the
 --          egg string's thread, the commits behind it dry shells.
@@ -419,26 +417,6 @@ local function draw_web(c: any, ink: Palette, cx: number, cy: number, size: numb
 	p.c:fill(deep, ink.t6)
 end
 
-local function draw_run(c: any, ink: Palette, cx: number, cy: number, size: number, o: Look)
-	local p, w = pen(c, cx, cy, size)
-	local beat = if o.state == "work" then math.sin(o.t * 6) * 0.45 else 0
-	local roots = { { 4.4, 2.6 - beat }, { 3.6, 5.8 }, { 3.4, 9 }, { 3.6, 12.2 }, { 4.4, 15.4 + beat } }
-	local fin = { 15.4, 9 }
-	for _, rt in roots do
-		table.insert(fin, rt[1])
-		table.insert(fin, rt[2])
-	end
-	fill_shape(p, fin, if o.state == "work" then ink.t3 else ink.t4, 0.5)
-	local ends = ui.path()
-	for _, rt in roots do
-		local x, y = rt[1], rt[2]
-		bend(p, x, y, (x + 15.4) / 2, (y + 9) / 2 + (y - 9) * 0.12, 15.4, 9, ink.t2, 0.95 * w)
-		ends = dots_into(p, ends, x, y, 0.8)
-	end
-	p.c:fill(ends, ink.t6)
-	blot(p, 15, 9, 1.35, ink.t1)
-end
-
 local function draw_git(c: any, ink: Palette, cx: number, cy: number, size: number)
 	local p = pen(c, cx, cy, size)
 	banded(p, ink, { { 2.6, 6.4 }, { 10.6, 6.4 } }, 0.85, 0.85, 3, 0.9)
@@ -516,12 +494,11 @@ local DRAW: { [string]: (c: any, ink: Palette, cx: number, cy: number, size: num
 	term = draw_term,
 	file = draw_file,
 	web = draw_web,
-	run = draw_run,
 	git = draw_git,
 }
 
 -- Which kinds move while at work (the rest hold still whatever happens).
-local MOVES: { [string]: boolean } = { side = true, sub = true, term = true, web = true, run = true, edit = true, search = true }
+local MOVES: { [string]: boolean } = { side = true, sub = true, term = true, web = true, edit = true, search = true }
 
 -- The side chat's ink: marbled, per point (ds/context_usage's ink in water,
 -- the same lattice), inside the bubble's shape (an ellipse and its tail).
@@ -632,7 +609,6 @@ end
 -- The component ---------------------------------------------------------------
 
 export type MarkProps = {
-	-- side, fork, sub, term, file, web, run, git.
 	kind: string,
 	-- Its box across, in points (its canvas has PAD more on each side).
 	size: number?,
@@ -852,8 +828,7 @@ local tool_rail = ui.component(function(props: { seed: number, x: number, below:
 	}
 end)
 
--- A mark (`kind`: web, file, term, side, fork, git, history, run), `size`
--- points, in a box `PAD` larger all round.
+-- Leave room for ink that extends past the mark on each side.
 function M.Mark(p: MarkProps): Node
 	local size = p.size or 18
 	return Art.paint(Art.square(size + M.PAD * 2), function(): Node

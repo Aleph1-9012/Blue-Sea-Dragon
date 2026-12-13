@@ -2,7 +2,7 @@
 
 # Provider icons
 
-The [Activity list](../../ds/sidebar.luau#L1419) and [composer](../../ds/model_picker.luau#L915) share each provider's icon. The [active tab](../../screens/shell/session_tabs.luau#L298) uses a smaller painting for three providers. In the [Working section](../../ds/blue_dragon/harness_art.luau#L113), chats from the same provider share one animated trail with a bud for each additional chat.
+The [Activity list](../../ds/sidebar.luau#L1440) and [composer](../../ds/model_picker.luau#L915) share each provider's icon. The [active tab](../../screens/shell/session_tabs.luau#L298) uses a smaller painting for three providers. In the [Working section](../../ds/blue_dragon/harness_art.luau#L113), chats from the same provider share one animated trail with a bud for each additional chat.
 
 | Provider | Icon | Tab | Working |
 | --- | :---: | :---: | :---: |

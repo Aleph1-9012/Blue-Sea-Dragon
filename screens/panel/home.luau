@@ -25,7 +25,6 @@ local Previews = require("@app/screens/panel/previews")
 -- Blue Sea Dragon: the panel's ink marks, its tabs (a run action's), the chats'
 -- forks under way, their states' words and their agents' names.
 local PanelMarks = require("@ds/blue_dragon/panel_marks")
-local Breakwater = require("@ds/blue_dragon/breakwater")
 local MoonJelly = require("@ds/blue_dragon/jellyfish")
 local CrabTag = require("@ds/blue_dragon/crab_tag")
 -- Blue Sea Dragon: the page is one colony: a crab on
@@ -536,10 +535,7 @@ local function actions(props: Props, sid: string, lane: () -> number): Node
 		local s = now()
 		return s ~= nil and s.state == "ready"
 	end
-	-- Blue Sea Dragon: each action a chip on one wrapping row: the run fin, its
-	-- name, and "Running" while its terminal tab is open (a press then
-	-- brings that tab to the front). Edit (on the part's title) turns the
-	-- chips to editing them, with Add action among them.
+	-- Outside edit mode, clicking a running action returns to its terminal.
 	local editing_runs = ui.use_state(false)
 	local function running_tab(id: string?): string?
 		if not id then
@@ -552,22 +548,23 @@ local function actions(props: Props, sid: string, lane: () -> number): Node
 		end
 		return nil
 	end
-	local CHIP_H = 30
 	local function chip(p: { [string]: any }): Node
 		local box: { [any]: any } = {
 			class = p.class,
 			id = p.id,
-			h = CHIP_H,
+			h_full = true,
+			grow = 1,
+			basis = 0,
+			min_w = 0,
 			shrink = 0,
-			max_w = ui.raw(240, "a run chip's longest, its name fading past it"),
-			pl = ui.raw(5, "the fin's canvas is its pad wider than its box"),
-			pr = ui.raw(11, "a run chip's words to its edge"),
-			gap = ui.raw(5, "a run chip's fin to its name, past the canvas's pad"),
+			pl = ui.raw(8, "a member's words past its hover's lead"),
+			pr = "$space.2",
+			gap = "$space.2",
 			items = "center",
 			rounded = PanelHome.inner(2),
-			bg = if p.id == "panel-home-add-action" then "#00000000" else "$zeron.panel.chip",
-			color = p.color or "$text.secondary",
-			hover = { bg = "$hover", color = "$text.primary" },
+			bg = "#00000000",
+			color = p.color,
+			hover = { bg = "$zeron.breakwater.hover", color = "$text.primary" },
 			focus = require("@ds/control").ring,
 			role = "button",
 			label = p.label,
@@ -576,7 +573,6 @@ local function actions(props: Props, sid: string, lane: () -> number): Node
 			opacity = p.opacity,
 			tooltip = p.tooltip,
 			tooltip_placement = require("@ds/icon_button").placement("bottom"),
-			on_hover = p.on_hover,
 			on_click = p.on_click,
 			on_key = function(e: any): boolean?
 				if (e.key == "Enter" or e.key == " ") and not (e.cmd or e.ctrl or e.alt) then
@@ -585,17 +581,8 @@ local function actions(props: Props, sid: string, lane: () -> number): Node
 				end
 				return nil
 			end,
+			table.unpack(p.kids),
 		}
-		-- (No fin mark: the member is its mark.)
-		for _, n in p.kids do
-			table.insert(box, n)
-		end
-		box.h, box.max_w, box.h_full = nil, nil, true
-		box.grow, box.basis, box.min_w = 1, 0, 0
-		box.pl, box.pr = ui.raw(8, "a member's words past its hover's lead"), "$space.2"
-		box.gap = "$space.2"
-		box.bg = "#00000000"
-		box.hover = { bg = "$zeron.breakwater.hover", color = "$text.primary" }
 		return PanelHome.Member {
 			h = PanelHome.RUN_ROW,
 			kind = p.member,
@@ -606,7 +593,6 @@ local function actions(props: Props, sid: string, lane: () -> number): Node
 		}
 	end
 	local function action_row(_a: any, _i: State<number>, a: State<any>): Node
-		local hovered = ui.use_state(false)
 		local function live(): boolean
 			return running_tab(a:get().id) ~= nil
 		end
@@ -632,9 +618,6 @@ local function actions(props: Props, sid: string, lane: () -> number): Node
 			opacity = function(): number
 				return if can_run() or editing_runs:get() then 1 else 0.5
 			end,
-			on_hover = function(inside: boolean)
-				hovered:set(inside)
-			end,
 			on_click = function()
 				if editing_runs:peek() then
 					edit(a:peek())
@@ -647,16 +630,6 @@ local function actions(props: Props, sid: string, lane: () -> number): Node
 					run(a:peek())
 				end
 			end,
-			mark = PanelMarks.Mark {
-				kind = "run",
-				size = 16,
-				state = function(): string?
-					return if live() then "work" else nil
-				end,
-				hover = function(): boolean
-					return hovered:get()
-				end,
-			},
 			kids = {
 				ui.text {
 					function(): string
@@ -694,7 +667,6 @@ local function actions(props: Props, sid: string, lane: () -> number): Node
 				return locale.s("panel.home.import_named", { name = d:get().name })
 			end,
 			on_click = bring,
-			mark = PanelMarks.Mark { kind = "run", size = 16 },
 			kids = {
 				ui.text {
 					function(): string
@@ -818,7 +790,6 @@ local function actions(props: Props, sid: string, lane: () -> number): Node
 		confirm = { label = locale.t("panel.home.editor.delete_confirm") :: any, on_click = delete },
 	}
 
-	-- Its title's Edit: the chips turn to editing them (and back, Done).
 	local edit_toggle = ui.button {
 		id = "panel-home-actions-edit",
 		label = function(): string
@@ -1676,7 +1647,7 @@ M.Page = ui.component(function(props: Props): Node
 			if size.w > 0 then measured.w = size.w end
 			measured.h = size.h
 			if size.w > 0 and math.abs(width:peek() - size.w) >= 0.25 then width:set(size.w) end
-			if math.abs(viewport_height:peek() - size.h) >= 0.25 then viewport_height:set(size.h) end
+			if math.abs(viewport_height:peek() - size.h) >= 0.5 then viewport_height:set(size.h) end
 		end,
 		ui.column {
 			w_full = true, min_h = function(): number return viewport_height:get() end,

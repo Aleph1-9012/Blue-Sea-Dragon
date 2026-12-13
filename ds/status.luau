@@ -1,6 +1,5 @@
 local motion = require("@self/motion")
 local Icon = require("@self/icon")
-local prefers = require("@self/prefers")
 local locale = require("@self/locale")
 
 local M = {}
@@ -179,7 +178,6 @@ function M.StatusIcon(props: { kind: Kind | () -> Kind, size: number? }): Node
 end
 
 M.Status = ui.component(function(props: { kind: Kind, label: string?, since: number? }): Node
-	local k = KINDS[props.kind]
 	local now = ui.use_state(os.time())
 	if props.since and props.kind == "working" then
 		ui.every(1000, function()
@@ -233,7 +231,6 @@ function M.StatusDot(props: { kind: Kind, size: number? }): Node
 end
 
 function M.StatusTag(props: { kind: Kind }): Node
-	local k = KINDS[props.kind]
 	return ui.row {
 		gap = "$space.1",
 		items = "center",

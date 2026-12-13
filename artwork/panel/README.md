@@ -8,7 +8,7 @@
 
 [<img src="crab/resting.png" alt="Crab assembled at rest" width="320">](crab/resting.png)
 
-The [resting crab](crab/resting.png) combines the 15 pieces below at their painted offsets. The [header shader](../../ds/blue_dragon/colony.luau#L124) moves the limbs and eyes over [driftwood](colony/wood.png). The [project header](../../screens/panel/home.luau#L368) places the live line counts on the [abalone tag](../../ds/blue_dragon/crab_tag.luau).
+The [resting crab](crab/resting.png) combines the 15 pieces below at their painted offsets. The [header shader](../../ds/blue_dragon/colony.luau#L124) moves the limbs and eyes over [driftwood](colony/wood.png). The [project header](../../screens/panel/home.luau#L367) places the live line counts on the [abalone tag](../../ds/blue_dragon/crab_tag.luau).
 
 | Part | Left / additions | Right / deletions |
 | --- | :---: | :---: |
