@@ -24,7 +24,7 @@ These controls respond to input, progress or motion. Open the drawing function t
 | Weekly and session limits, context bubble | [Egg string](../ds/blue_dragon/sea.luau#L592) and [usage gauges](../ds/blue_dragon/usage.luau) | [Composer](../ds/composer.luau) and [context usage](../ds/context_usage.luau) |
 | Working indicator | [Dashed ring shader](../ds/blue_dragon/status_ring.luau) | [Status](../ds/status.luau) |
 | Tool activity, panel tabs and the selected tab stroke | [Panel marks and tool rail](../ds/blue_dragon/panel_marks.luau) | [Activity](../ds/activity.luau) and [panel tabs](../screens/panel/init.luau) |
-| Chat selection wash and branches | [Selection shader](../ds/blue_dragon/harness_art.luau#L235) and [branches](../ds/blue_dragon/harness_art.luau#L277) | [Sidebar](../ds/sidebar.luau) and [session tabs](../screens/shell/session_tabs.luau) |
+| Chat selection wash and branches | [Selection shader](../ds/blue_dragon/harness_art.luau#L326) and [branches](../ds/blue_dragon/harness_art.luau#L391) | [Sidebar](../ds/sidebar.luau) and [session tabs](../screens/shell/session_tabs.luau) |
 
 ## How the template loads the art
 

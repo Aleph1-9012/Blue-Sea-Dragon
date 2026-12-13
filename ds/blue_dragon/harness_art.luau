@@ -730,8 +730,12 @@ local function waterline(props: { [any]: any }, flip: boolean?): Node
 	end)
 end
 
-local function trail(bucket: string, strand: () -> Strand?, compact: () -> boolean): Node
-	return ui.show(ink_ready, function() return working_trail(bucket, strand, compact) end)
+local function trail(bucket: () -> string, strand: () -> Strand?, compact: () -> boolean): Node
+	return ui.show(ink_ready, function()
+		return ui.presence(bucket, function(id: string): Node
+			return working_trail(id, strand, compact)
+		end)
+	end)
 end
 local function selection(lane: () -> boolean, compact: () -> boolean, held: () -> boolean): Node
 	local function left(): number
@@ -784,11 +788,6 @@ local MARK_ALIASES: { [string]: string } = {
 
 type Agent = { agent: string?, harness: string? }
 
-function M.bucket(s: Agent): string
-	local a = s.agent or ""
-	return if OWN[a] then a else "others"
-end
-
 local function mark_id(value: string?): string?
 	if not value then return nil end
 	local slug, registry_prefix = string.gsub(value, "^acp%.", "")
@@ -805,6 +804,11 @@ end
 function M.provider(s: Agent): string
 	local mark = agent_mark(s)
 	return if mark ~= "others" then mark else s.agent or s.harness or mark
+end
+
+function M.bucket(s: Agent): string
+	local provider = M.provider(s)
+	return if OWN[provider] then provider else "others"
 end
 
 -- Shared by Activity and the composer. A registry provider supplies its own fallback.
@@ -841,7 +845,7 @@ function M.ActivityMark(chat: () -> Agent, plain: () -> Node, size: number?): No
 end
 
 export type RowProps = {
-	body: Node, bucket: string, compact: () -> boolean, selected: () -> boolean,
+	body: Node, bucket: () -> string, compact: () -> boolean, selected: () -> boolean,
 	-- Whether art is painted on the row's left (the pool starts past it), and
 	-- whether that art holds the chosen chat, by branches round its pool.
 	has_art_lane: () -> boolean, held: () -> boolean, working: () -> boolean, status: () -> string?,

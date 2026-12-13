@@ -21,13 +21,13 @@ For the icon at the other end of a chat row, see [provider icons](../providers/R
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | [<img src="marks/plus.png" alt="New chat" width="24">](marks/plus.png) | [<img src="marks/lens.png" alt="Search" width="25">](marks/lens.png) | [<img src="marks/branch.png" alt="Branch" width="23">](marks/branch.png) | [<img src="marks/bead.png" alt="Working bead" width="13">](marks/bead.png) | [<img src="marks/drop.png" alt="Attention drop" width="23">](marks/drop.png) | [<img src="marks/water.png" alt="Waterline" width="12">](marks/water.png) |
 
-The [waterline](../../ds/blue_dragon/harness_art.luau#L793) repeats down the sidebar and mirrors on the right panel. The [row painter](../../ds/blue_dragon/harness_art.luau#L641) adds the selection wash and draws the branches around it.
+The [waterline](../../ds/blue_dragon/harness_art.luau#L907) repeats down the sidebar and mirrors on the right panel. The [row painter](../../ds/blue_dragon/harness_art.luau#L855) adds the selection wash and draws the branches around it.
 
 ## Rims and trails
 
 [<img src="rims/354.png" alt="Top rim for a 354-point sidebar" width="413">](rims/354.png)
 
-[HarnessArt](../../ds/blue_dragon/harness_art.luau#L518) picks the nearest rim by width in points. It stretches the straight section to fit and keeps the corner intact. Choose a trail by the number of actions in the sidebar.
+[HarnessArt](../../ds/blue_dragon/harness_art.luau#L679) picks the nearest rim by width in points. It stretches the straight section to fit and keeps the corner intact. Choose a trail by the number of actions in the sidebar.
 
 | [Rims](rims/) | Width in points |
 | --- | --- |

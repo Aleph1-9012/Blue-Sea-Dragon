@@ -2,7 +2,7 @@
 
 # Provider icons
 
-The [Activity list](../../ds/sidebar.luau#L1414) and [composer](../../ds/model_picker.luau#L915) share each provider's icon. The [active tab](../../screens/shell/session_tabs.luau#L298) uses a smaller painting for three providers. The [Working section](../../ds/blue_dragon/harness_art.luau#L120) animates a longer trail.
+The [Activity list](../../ds/sidebar.luau#L1419) and [composer](../../ds/model_picker.luau#L915) share each provider's icon. The [active tab](../../screens/shell/session_tabs.luau#L298) uses a smaller painting for three providers. In the [Working section](../../ds/blue_dragon/harness_art.luau#L113), chats from the same provider share one animated trail with a bud for each additional chat.
 
 | Provider | Icon | Tab | Working |
 | --- | :---: | :---: | :---: |
@@ -22,7 +22,7 @@ These agents use their individual icons in tabs and share the [Other agents trai
 | Hermes | [<img src="icons/hermes.png" alt="Hermes" width="64">](icons/hermes.png) | Muse | [<img src="icons/muse.png" alt="Muse" width="64">](icons/muse.png) |
 | OpenCode | [<img src="icons/opencode.png" alt="OpenCode" width="64">](icons/opencode.png) | Pi | [<img src="icons/pi.png" alt="Pi" width="64">](icons/pi.png) |
 
-[HarnessArt](../../ds/blue_dragon/harness_art.luau#L668) resolves aliases like `codex`, `factory-droid` and `opencode-v2`. The [paper shader](../../ds/blue_dragon/harness_art.luau#L50) darkens the OpenAI knot for light backgrounds.
+[HarnessArt](../../ds/blue_dragon/harness_art.luau#L782) resolves aliases like `codex`, `factory-droid` and `opencode-v2`. The [paper shader](../../ds/blue_dragon/harness_art.luau#L52) darkens the OpenAI knot for light backgrounds.
 
 ## Packed sources
 
