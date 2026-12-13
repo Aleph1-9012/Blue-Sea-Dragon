@@ -146,36 +146,131 @@ fn trail_drift(k: f32, y: f32, t: f32, seed: f32) -> f32 {
 	return reach * (w.x * sin(tau * (y / w.y - t / w.z) + seed)
 		+ v.x * sin(tau * (y / v.y - t / v.z) + seed * 1.7 + 1.3));
 }
+// A group's one trail runs down through all its chats. Between the head and
+// the tip it repeats a band of the tail, mirrored each time (so it has no
+// seam) and stretched to end in the group's last row. By creature: the
+// band's top and bottom, where the painting's ink ends, the tail's middle
+// across.
+fn trail_band(k: f32) -> vec4<f32> {
+	if k > 2.5 { return vec4(36.0, 56.0, 61.3, 18.4); }
+	if k > 1.5 { return vec4(34.0, 54.0, 60.3, 18.9); }
+	if k > 0.5 { return vec4(36.0, 56.0, 61.9, 20.0); }
+	return vec4(35.0, 55.0, 61.1, 17.8);
+}
+// How far down the trail -> how far down the painting. `end`: where the
+// trail's ink ends (0: where the painting's does).
+fn trail_map(y: f32, k: f32, end: f32) -> f32 {
+	let b = trail_band(k);
+	let run = end - b.z;
+	if end <= 0.0 || run <= 0.0 || y < b.y {
+		return y;
+	}
+	if y >= b.y + run {
+		return y - run;
+	}
+	let span = b.y - b.x;
+	let s = run / (2.0 * max(1.0, round(run / (2.0 * span))));
+	let u = (y - b.y) % (2.0 * s);
+	if u < s {
+		return b.y - u * span / s;
+	}
+	return b.x + (u - s) * span / s;
+}
+fn bud_seg(p: vec2<f32>, a: vec2<f32>, b: vec2<f32>) -> vec2<f32> {
+	let ab = b - a;
+	let t = clamp(dot(p - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+	return vec2(length(p - (a + ab * t)), t);
+}
+fn bud_curve(a: vec2<f32>, c: vec2<f32>, b: vec2<f32>, t: f32) -> vec2<f32> {
+	return mix(mix(a, c, t), mix(c, b, t), t);
+}
+// Where the trail passes a later chat of its group, a bud: a stem curving
+// out from the trail and up to a bead, in the creature's ink.
+fn trail_bud(p: vec2<f32>, root: vec2<f32>, k: f32, t: f32, seed: f32) -> vec4<f32> {
+	var stem = vec3(0.80, 0.44, 0.33);
+	var bead = vec3(0.94, 0.82, 0.75);
+	if k > 2.5 {
+		stem = vec3(0.34, 0.45, 0.68);
+		bead = vec3(0.86, 0.91, 1.0);
+	} else if k > 1.5 {
+		stem = vec3(0.36, 0.50, 0.72);
+		bead = vec3(0.90, 0.94, 1.0);
+	} else if k > 0.5 {
+		stem = vec3(0.66, 0.66, 0.67);
+		bead = vec3(0.92, 0.62, 0.28);
+	}
+	let bob = 0.5 * sin(t / 1.9 + seed * 3.0);
+	let tip = root + vec2(11.5, -3.0 + bob);
+	let bend = root + vec2(5.0, 1.2);
+	var cover = 0.0;
+	var last = root;
+	for (var i = 1; i <= 6; i = i + 1) {
+		let f = f32(i) / 6.0;
+		let next = bud_curve(root, bend, tip, f);
+		let s = bud_seg(p, last, next);
+		let along = (f32(i - 1) + s.y) / 6.0;
+		let w = mix(2.3, 0.9, along) * (0.85 + 0.3 * trail_noise(vec2(along * 5.0 + seed * 7.0, 0.5)));
+		cover = max(cover, 1.0 - smoothstep(0.5 * w - 0.45, 0.5 * w + 0.45, s.x));
+		last = next;
+	}
+	let centre = tip + vec2(1.4, -0.3);
+	let e = p - centre;
+	let r = 2.5 * (0.88 + 0.24 * trail_noise(vec2(atan2(e.y, e.x) * 1.6 + seed * 11.0, 2.0)));
+	let ball = 1.0 - smoothstep(r - 0.5, r + 0.5, length(e));
+	let core = 1.0 - smoothstep(0.2 * r, 0.75 * r, length(e - vec2(-0.4, -0.4)));
+	let a = max(cover * 0.95, ball);
+	if a <= 0.0 {
+		return vec4(0.0);
+	}
+	let col = mix(stem, mix(stem, bead, core), ball);
+	return vec4(col, a);
+}
 fn layer(input: LayerInput) -> vec4<f32> {
 	let r = input.params[0];
 	let d = input.params[1];
 	let o = input.params[2];
 	let m = input.params[3];
 	let t = input.time + m.x;
-	let y = 10.0 + input.p.y;
+	// o.x: how far down its group's trail this row starts; o.z: where the
+	// trail's ink ends (0: one chat's own creature); o.w: how far down the
+	// row its bud is (0: none).
+	let down = o.x + input.p.y;
+	let y = 10.0 + down;
 	let dx = trail_drift(o.y, y, t, m.y) * m.z;
-	let q = (input.p - vec2(dx, 0.0) - d.xy) / d.zw;
-	if any(q < vec2(0.0)) || any(q >= vec2(1.0)) {
-		return vec4(0.0);
+	let q = (vec2(input.p.x - dx, trail_map(down, o.y, o.z)) - d.xy) / d.zw;
+	var c = vec4(0.0);
+	if all(q >= vec2(0.0)) && all(q < vec2(1.0)) {
+		c = read_ink(r.xy + q * r.zw, r.zw / (d.zw * input.scale));
 	}
-	var c = read_ink(r.xy + q * r.zw, r.zw / (d.zw * input.scale));
-	if c.a <= 0.0 {
-		return vec4(0.0);
+	if c.a > 0.0 {
+		if m.w > 0.5 {
+			let weight = mix(1.0, 0.46, smoothstep(0.43, 0.76, q.y));
+			c = mix(c, openai_on_paper(c), weight);
+		}
+		// Each lit feature in its own time: a noise down the trail, slowly
+		// changing, never a band sweeping it.
+		let n = trail_noise(vec2(y / 14.0 + m.y * 9.0, t / 2.6));
+		let lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+		var lit = 0.16 * smoothstep(0.45, 0.8, lum);
+		if o.y > 0.5 && o.y < 1.5 {
+			lit = lit + 0.3 * smoothstep(0.12, 0.3, c.r - c.b);
+		}
+		let gain = 1.0 + lit * (2.0 * n - 1.0) * m.z;
+		c = vec4(min(c.rgb * gain, vec3(1.0)), c.a);
 	}
-	if m.w > 0.5 {
-		let weight = mix(1.0, 0.46, smoothstep(0.43, 0.76, q.y));
-		c = mix(c, openai_on_paper(c), weight);
+	if o.w > 0.0 {
+		let at = 10.0 + o.x + o.w;
+		let root = vec2(trail_band(o.y).w + trail_drift(o.y, at, t, m.y) * m.z, o.w);
+		var b = trail_bud(input.p, root, o.y, t * m.z, m.y + o.x * 0.013);
+		if b.a > 0.0 {
+			if m.w > 0.5 {
+				b = vec4(openai_on_paper(vec4(b.rgb, 1.0)).rgb, b.a);
+			}
+			let a = b.a + c.a * (1.0 - b.a);
+			c = vec4((b.rgb * b.a + c.rgb * c.a * (1.0 - b.a)) / max(a, 0.0001), a);
+		}
 	}
-	// Each lit feature in its own time: a noise down the trail, slowly
-	// changing, never a band sweeping it.
-	let n = trail_noise(vec2(y / 14.0 + m.y * 9.0, t / 2.6));
-	let lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-	var lit = 0.16 * smoothstep(0.45, 0.8, lum);
-	if o.y > 0.5 && o.y < 1.5 {
-		lit = lit + 0.3 * smoothstep(0.12, 0.3, c.r - c.b);
-	}
-	let gain = 1.0 + lit * (2.0 * n - 1.0) * m.z;
-	return vec4(min(c.rgb * gain, vec3(1.0)), c.a);
+	return c;
 }
 ]]
 -- By creature: its kind in TRAIL, its seed (so the four trails sway independently).
@@ -194,7 +289,13 @@ local IW, IH, ISCALE = ink.size[1], ink.size[2], ink.scale
 
 local trail_shader: any = nil
 
-local function working_trail(bucket: string): Node
+-- Where a Working row sits on its group's one trail: how far down the trail
+-- the row starts, where the trail's ink ends, whether the row is the head's.
+-- (None: a chat alone, its creature as painted.)
+export type Strand = { down: number, ends: number, head: boolean }
+-- Where a bud leaves the trail: the row's title line.
+local BUD_AT, BUD_AT_COMPACT = 12, 15
+local function working_trail(bucket: string, strand: () -> Strand?, compact: () -> boolean): Node
 	if trail_shader == nil then
 		trail_shader = layer_shader(TRAIL, { fps = 24, images = { art = ink_bitmap() } })
 	end
@@ -206,7 +307,9 @@ local function working_trail(bucket: string): Node
 		absolute = true, left = 0, top = 0, w = M.WORDS + 4, bottom = 0,
 		pointer_events = "none", aria_hidden = true, layer_clock = true, layer_shader = trail_shader,
 		layer_params = function(): { { number } }
-			return { uv, box, { 0, KIND[bucket], 0, 0 }, { offset:get(), SEED[bucket], if motion.reduced() then 0 else 1, if bucket == "openai" then paper_ink() else 0 } }
+			local st = strand()
+			local on = if st then { st.down, KIND[bucket], st.ends, if st.head then 0 elseif compact() then BUD_AT_COMPACT else BUD_AT } else { 0, KIND[bucket], 0, 0 }
+			return { uv, box, on, { offset:get(), SEED[bucket], if motion.reduced() then 0 else 1, if bucket == "openai" then paper_ink() else 0 } }
 		end,
 		on_visible = seen,
 	}
@@ -627,8 +730,8 @@ local function waterline(props: { [any]: any }, flip: boolean?): Node
 	end)
 end
 
-local function trail(bucket: string): Node
-	return ui.show(ink_ready, function() return working_trail(bucket) end)
+local function trail(bucket: string, strand: () -> Strand?, compact: () -> boolean): Node
+	return ui.show(ink_ready, function() return working_trail(bucket, strand, compact) end)
 end
 local function selection(lane: () -> boolean, compact: () -> boolean, held: () -> boolean): Node
 	local function left(): number
@@ -697,6 +800,12 @@ end
 local function agent_mark(s: Agent): string
 	return mark_id(s.agent) or mark_id(s.harness) or "others"
 end
+-- Which provider runs a chat: the creature it's painted as, or for one
+-- without its own painting, its agent's own name.
+function M.provider(s: Agent): string
+	local mark = agent_mark(s)
+	return if mark ~= "others" then mark else s.agent or s.harness or mark
+end
 
 -- Shared by Activity and the composer. A registry provider supplies its own fallback.
 function M.ProviderMark(provider: string, size: number, fallback: () -> Node, label: string?): Node
@@ -736,6 +845,7 @@ export type RowProps = {
 	-- Whether art is painted on the row's left (the pool starts past it), and
 	-- whether that art holds the chosen chat, by branches round its pool.
 	has_art_lane: () -> boolean, held: () -> boolean, working: () -> boolean, status: () -> string?,
+	strand: () -> Strand?,
 	gap: number, marks: () -> boolean,
 }
 function M.Row(props: RowProps): Node
@@ -751,7 +861,7 @@ function M.Row(props: RowProps): Node
 		ui.show(props.working, function()
 			local box = Art.fill()
 			box.bottom = -props.gap - M.WORKING_ROOM - 4
-			return Art.paint(box, function(): Node return trail(props.bucket) end)
+			return Art.paint(box, function(): Node return trail(props.bucket, props.strand, props.compact) end)
 		end),
 		ui.show(function()
 			local s = props.status()

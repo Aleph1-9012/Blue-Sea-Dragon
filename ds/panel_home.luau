@@ -124,7 +124,7 @@ function M.Row(props: RowProps): Node
 		box.label = props.name or props.label
 	end
 	if props.tooltip then
-		box.tooltip = if type(props.tooltip) == "function" then Tooltip { props.tooltip :: any } else props.tooltip
+		box.tooltip = Tooltip.of(props.tooltip)
 		box.tooltip_placement = require("@self/icon_button").placement("left")
 	end
 	return ui.row(box)

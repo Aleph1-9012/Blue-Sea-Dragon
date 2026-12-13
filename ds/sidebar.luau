@@ -259,6 +259,7 @@ type Place = {
 	wide: boolean?, on_pick: (() -> ())?, list: string?, list_now: (() -> string)?,
 	by_now: (() -> Organize)?, at: (() -> number)?, tree: Tree?, tree_of: (() -> Tree?)?,
 	working: (() -> boolean)?, timeline: (() -> (Cerata.Context?, number?))?,
+	strand: (() -> HarnessArt.Strand?)?,
 }
 type Group = {
 	key: string,
@@ -280,6 +281,7 @@ type Gap = { list: string, index: number, h: number, a: Anim, closing: boolean }
 type Item = {
 	kind: string,
 	working: boolean?,
+	strand: (() -> HarnessArt.Strand)?,
 	timeline: Cerata.Context?,
 	fan: number?,
 	key: string,
@@ -1266,9 +1268,14 @@ return ui.component(function(props: Props): Node
 				return label(function(): string return cur().title end, strong, nil)
 			end)
 		)
+		local on_working_shelf = if place then place.working else nil
+		local function shelved(): boolean
+			return on_working_shelf ~= nil and on_working_shelf()
+		end
+		-- (Blue Sea Dragon: Working rows have no project tile.)
 		local function tiled(): string?
 			local ctx = timeline()
-			if (ctx and ctx.project) or not details.project_icon:get() or SessionRow.groups_by(by_here:get(), "project") then
+			if shelved() or (ctx and ctx.project) or not details.project_icon:get() or SessionRow.groups_by(by_here:get(), "project") then
 				return nil
 			end
 			local p = project_of(s.id)
@@ -1303,10 +1310,9 @@ return ui.component(function(props: Props): Node
 			items = "center",
 			title,
 		}
-		local on_working_shelf = if place then place.working else nil
 		local tree_of = if place then place.tree_of else nil
 		local function working(): boolean
-			return on_working_shelf ~= nil and not railed() and by_harness:get() and on_working_shelf()
+			return not railed() and by_harness:get() and shelved()
 		end
 		local body = row {
 			class = "session-row",
@@ -1380,7 +1386,7 @@ return ui.component(function(props: Props): Node
 			trailing = ui.row {
 				-- A two-line chat centers the status beside its provider. Working and flyouts keep it by the title.
 				h = function(): number
-					if in_flyout or (on_working_shelf and on_working_shelf()) then return SLOT end
+					if in_flyout or shelved() then return SLOT end
 					return height_now()
 				end,
 				shrink = 0, items = "center", gap = "$space.2", pr = "$space.2",
@@ -1473,6 +1479,9 @@ return ui.component(function(props: Props): Node
 			end,
 			selected = chosen,
 			has_art_lane = function(): boolean return working() or timeline() ~= nil end,
+			strand = function(): HarnessArt.Strand?
+				return if place and place.strand then place.strand() else nil
+			end,
 			-- In Activity, the open fan's branches hold the chosen chat.
 			held = function(): boolean
 				return timeline() ~= nil
@@ -2429,12 +2438,38 @@ return ui.component(function(props: Props): Node
 			local j = 0
 			local moving = d
 			local frames = if timeline then Cerata.frames(sessions, timeline_day:get()) else nil
+			-- On the Working shelf, each run of one provider's agents shares
+			-- one trail: the first's creature, a bud for each of the rest.
+			local runs: { [number]: { from: number, to: number } } = {}
+			if working then
+				local i = 1
+				while i <= #sessions do
+					local p, k = HarnessArt.provider(sessions[i]), i
+					while k < #sessions and HarnessArt.provider(sessions[k + 1]) == p do
+						k += 1
+					end
+					local run = { from = i, to = k }
+					for n = i, k do
+						runs[n] = run
+					end
+					i = k + 1
+				end
+			end
+			local bases: { () -> number } = {}
 			for i, s in sessions do
 				local dragged = moving ~= nil and moving.id == s.id
 				if not dragged then
 					j += 1
 					gap_rows(list, j, chain, place)
 				end
+				local run = runs[i]
+				local function base(): number
+					if timeline then return Cerata.row_height(compact:get()) end
+					local head = run == nil or run.from == i
+					local extra = if working and head and by_harness:get() and not railed() then HarnessArt.WORKING_ROOM else 0
+					return session_h(s, row_by) + gap_after + extra
+				end
+				bases[i] = base
 				add({
 					kind = "session",
 					key = `s:{s.id}`,
@@ -2442,6 +2477,15 @@ return ui.component(function(props: Props): Node
 					chain = chains[s.id],
 					s = s,
 					working = working,
+					strand = if run and run.to > run.from then function(): HarnessArt.Strand
+						local down, ends = 0, 0
+						for n = run.from, run.to do
+							local h = bases[n]()
+							if n < i then down += h end
+							ends += h
+						end
+						return { down = down, ends = ends - 4, head = i == run.from }
+					end else nil,
 					timeline = timeline,
 					fan = if frames then frames[i] else nil,
 					by = row_by,
@@ -2449,11 +2493,7 @@ return ui.component(function(props: Props): Node
 					index = if dragged then j + 1 else j,
 					last = i == #sessions and not tail,
 					trunk = trunk,
-					base = function(): number
-						if timeline then return Cerata.row_height(compact:get()) end
-						local extra = if working and by_harness:get() and not railed() then HarnessArt.WORKING_ROOM else 0
-						return session_h(s, row_by) + gap_after + extra
-					end,
+					base = base,
 				})
 			end
 			gap_rows(list, j + 1, chain, place)
@@ -2589,8 +2629,31 @@ return ui.component(function(props: Props): Node
 				add({ kind = "cerata-tail", key = "cerata:tail", place = "regular", chain = {},
 					base = function(): number return Cerata.TAIL_HEIGHT end })
 			end
+			-- Each provider's Working agents together, where its top-ranked one is.
+			local function by_provider(all: { Session }): { Session }
+				if not by_harness:get() or railed() then
+					return all
+				end
+				local order: { string } = {}
+				local of: { [string]: { Session } } = {}
+				for _, s in all do
+					local p = HarnessArt.provider(s)
+					if not of[p] then
+						of[p] = {}
+						table.insert(order, p)
+					end
+					table.insert(of[p], s)
+				end
+				local out: { Session } = {}
+				for _, p in order do
+					for _, s in of[p] do
+						table.insert(out, s)
+					end
+				end
+				return out
+			end
 			local shelves = {
-				{ key = "working", title = "ds.sidebar.working", sessions = ranked(shelved.working) },
+				{ key = "working", title = "ds.sidebar.working", sessions = by_provider(ranked(shelved.working)) },
 				{ key = "asleep", title = "ds.sidebar.asleep", sessions = ranked(shelved.asleep) },
 			}
 			local stored: { Session } = if props.archived then follow(props.archived, {} :: { Session }) else {}
@@ -3759,6 +3822,10 @@ fn layer(input:LayerInput)->vec4<f32> {
 					working = function(): boolean
 						local row = item_of(key)
 						return row ~= nil and row.working == true
+					end,
+					strand = function(): HarnessArt.Strand?
+						local row = item_of(key)
+						return if row and row.strand then row.strand() else nil
 					end,
 				})
 			elseif it.kind == "drop" then
