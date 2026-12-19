@@ -67,15 +67,13 @@ local HUB = 20
 
 -- The fan: two canvases of alternate fingers, swaying out of phase. `land`
 -- grows them from the hub, root to tip, all together.
-local function Fan(id: string, land: any): { Node }
+local function Fan(id: string, land: State<number>): { Node }
 	local out = {}
 	for i, blots in Ink.fan_halves(id, 13, 0.36, 0.98, 1.3) do
 		out[i] = ui.show(function(): boolean
 			return land:get() > 0
 		end, function(): Node
-			local fingers = Ink.canvas({ w_full = true, h_full = true, land = function(): number
-				return land:get()
-			end }, blots)
+			local fingers = Ink.canvas(blots, { land = land })
 			return sway(centred(FAN, fingers), {
 				rotate = if i == 1 then { -4, 4 } else { 5, -3 },
 				duration = if i == 1 then 2700 else 3300,
@@ -87,7 +85,7 @@ end
 
 -- Send's ink: the fan grown out by `lit()`, the hub spread under the pointer.
 local function marks(id: string, lit: () -> boolean, hover: () -> boolean): Node
-	local land = Ink.follow(lit, 1, 0, 380, "out(2)")
+	local land = Ink.follow(lit, 1, 0, 380)
 	local grow = Ink.follow(hover, 1.1, 1, 220)
 	local fan = Fan(`{id}-fan`, land)
 	-- Under the glyph: the fan, and over its roots the hub, there always
@@ -96,13 +94,7 @@ local function marks(id: string, lit: () -> boolean, hover: () -> boolean): Node
 	local contents = { w_full = true, h_full = true, relative = true }
 	contents[1] = fan[1]
 	contents[2] = fan[2]
-	contents[3] = ui.div(centred(HUB, Ink.canvas({
-		w_full = true,
-		h_full = true,
-		grow = function(): number
-			return grow:get()
-		end,
-	}, Ink.disc_blots(`{id}-hub`, 26, 2.2))))
+	contents[3] = ui.div(centred(HUB, Ink.canvas(Ink.disc_blots(`{id}-hub`, 26, 2.2), { grow = grow })))
 	return ui.div(contents)
 end
 

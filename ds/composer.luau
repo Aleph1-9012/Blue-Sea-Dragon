@@ -20,7 +20,7 @@ local ask = require("@self/composer_ask")
 local mentions = require("@self/composer_mentions")
 local locale = require("@self/locale")
 local Tooltip = require("@self/tooltip")
-local VoiceWave = require("@self/voice_wave").VoiceWave
+local Voice = require("@self/blue_dragon/voice")
 local context_usage = require("@self/context_usage")
 local HoverCard = require("@self/hover_card")
 local TextMetrics = require("@self/composer_metrics")
@@ -196,7 +196,6 @@ local function head_gap(): number
 	return if type(v) == "number" then v else 12
 end
 local NARROW = 480
-local VOICE_LIMIT, VOICE_WARN = 60, 10
 
 local function read<T>(v: T | () -> T): T
 	return if type(v) == "function" then (v :: () -> T)() else v :: T
@@ -1005,25 +1004,6 @@ local function place_line(p: Place): { Child }
 	}
 end
 
-local VOICE = ui.shader([[
-fn fill(input: FillInput) -> vec4<f32> {
- let ink = input.params[0];
- let n = floor(input.size.x / 4.0);
- let x = input.p.x / input.size.x * n;
- let i = floor(x);
- let fx = fract(x);
- if (fx < 0.2 || fx > 0.8) { return vec4(0.0); }
- let t = input.time;
- let a1 = 0.5 + 0.5 * sin(i * 1.71 + t * 7.3);
- let a2 = 0.5 + 0.5 * sin(i * 0.37 - t * 2.9 + 1.3);
- let env = 0.55 + 0.45 * sin(t * 1.9 + i * 0.11);
- let h = 0.12 + 0.88 * a1 * a2 * env;
- let y = abs(input.p.y / input.size.y - 0.5) * 2.0;
- let a = clamp((h - y) * input.size.y * 0.5 * input.scale, 0.0, 1.0);
- return vec4(ink.rgb, ink.a * a);
-}
-]], { fps = 30 })
-
 local lightboxes = 0
 
 return ui.component(function(props: Props): Node
@@ -1031,6 +1011,7 @@ return ui.component(function(props: Props): Node
 	local running = props.running
 	local spoken = props.dictation
 	if spoken then
+		Voice.prepare()
 		props.dictating, props.on_cancel_dictation = spoken.dictating, spoken.cancel
 	end
 	local field = if spoken then spoken.editor else ui.ref()
@@ -1255,9 +1236,14 @@ return ui.component(function(props: Props): Node
 		end
 		return CONTROL + LEAD_GAP + (if plan_on() then STING_PLAN else CONTROL)
 	end
+	-- The account indicator stays inline. The context bubble can move to
+	-- the upper corner when the composer opens, unless a header is there.
+	local function indicator_width(inline: boolean): number
+		local count = (if inline then 1 else 0) + (if limits_shown() then 1 else 0)
+		return count * (BUBBLE_BOX + row_gap())
+	end
 	local function compact_trailing(): number
-		local g = row_gap()
-		return (if bubble_shown() then CONTROL + g else 0) + (if limits_shown() then CONTROL + g else 0) + CONTROL * 2 + g
+		return indicator_width(bubble_shown()) + CONTROL * 2 + row_gap()
 	end
 
 	local previous_text_expanded = ui.use_state(read(props.expanded) == true)
@@ -1394,10 +1380,17 @@ return ui.component(function(props: Props): Node
 		local w = pill_w:get()
 		return w > 0 and w < PLACE_FOLD
 	end
-	-- The air bubble: in its corner while the pill is open with no header
-	-- there, else on the row before the microphone.
+	-- The target is open before the animated pill has room for a second
+	-- row. Keep context beside the mic until both rows fit on screen.
+	local VOICE_BLEED = 6
+	local function rows_clear(): boolean
+		local g = frame_geometry:get()
+		local top = g.height - Layout.BORDER * 2 - g.controls.voice.bottom - CONTROL - VOICE_BLEED
+		return top >= math.max(BUBBLE_TOP + BUBBLE_BOX, g.text.top + g.line_height)
+	end
 	local function bubble_cornered(): boolean
 		return bubble_shown() and target_geometry:get().expanded and not has_cargo() and not asking()
+			and rows_clear()
 	end
 	local function bubble_inline(): boolean
 		return bubble_shown() and not bubble_cornered()
@@ -1625,89 +1618,29 @@ return ui.component(function(props: Props): Node
 		}
 	end
 
-	local voice_seconds = ui.use_state(0)
-	if props.dictating then
-		local since = 0
-		local stop: (() -> ())? = nil
-		ui.effect(function()
-			if props.dictating:get() then
-				since = os.time()
-				voice_seconds:set(0)
-				if stop then
-					stop()
-				end
-				stop = ui.every(500, function()
-					voice_seconds:set(os.time() - since)
-				end)
-			elseif stop then
-				stop()
-				stop = nil
-			end
-		end)
-	end
-	local function clock(): string
-		local s = voice_seconds:get()
-		return `{s // 60}:{string.format("%02d", s % 60)}`
-	end
 	local function voice_track(): Node
 		local track_w = ui.ref()
 		return ui.div {
 			absolute = true,
 			left = presented(function(g) return g.controls.voice.left end),
-			right = presented(function(g) return g.controls.voice.right end),
-			bottom = presented(function(g) return g.controls.voice.bottom end),
-			h = "$zeron.composer.voice.h",
+			right = presented(function(g)
+				return g.controls.voice.right + indicator_width(bubble_inline())
+			end),
+			bottom = presented(function(g) return g.controls.voice.bottom - VOICE_BLEED end),
+			h = CONTROL + 2 * VOICE_BLEED,
 			ref = track_w,
 			overflow = "hidden",
-			rounded = "$radius.full",
 			pointer_events = "none",
 			ui.presence(function(): string?
-				return if dictating() then `on:{ui.theme.current:get()}` else nil
-			end, function(_k: string): Node
-				return ui.row {
-					absolute = true,
-					right = 0,
-					top = 0,
-					bottom = 0,
-					w = function(): number
-						return track_w.width or 0
-					end,
-					pl = "$space.3",
-					pr = "$space.3",
-					gap = "$space.2",
-					items = "center",
-					rounded = "$radius.full",
-					bg = "$zeron.composer.voice.bg",
-					ui.div {
-						w = 8,
-						h = 8,
-						shrink = 0,
-						rounded = "$radius.full",
-						bg = "$zeron.composer.voice.ink",
-						opacity = ui.loop { from = 0.35, to = 1, duration = 900, fps = 30 },
-					},
-					if spoken and spoken.levels and spoken.phase then VoiceWave { levels = spoken.levels, phase = spoken.phase } else ui.div {
-						grow = 1,
-						h = 16,
-						min_w = 24,
-						bg_shader = VOICE,
-						shader_clock = true,
-						shader_params = { ui.theme.get("zeron.composer.voice.ink"), { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
-					},
-					ui.text {
-						clock,
-						shrink = 0,
-						tabular = true,
-						font = "$font.mono",
-						text_size = "$font.size.xs",
-						color = function()
-							return if VOICE_LIMIT - voice_seconds:get() <= VOICE_WARN then "$warning" else "$text.secondary"
-						end,
-					},
+				return if dictating() and rows_clear() then "on" else nil
+			end, function(): Node
+				return Voice.Track {
+					spoken = spoken,
+					width = function(): number return track_w.width or 0 end,
 				}
 			end, {
-				enter = { opacity = { 0, 1 }, x = { 40, 0 }, duration = 320, ease = "out(3)" },
-				exit = { opacity = 0, x = 40, duration = 200, ease = "out(3)" },
+				enter = { opacity = { 0, 1 }, duration = 100 },
+				exit = { opacity = 0, duration = 0 },
 			}),
 		}
 	end
@@ -1842,6 +1775,7 @@ return ui.component(function(props: Props): Node
 	-- following it (run from its head under Send along to its tail as it
 	-- takes them, drying away as it loses them).
 	local focused = ui.use_state(false)
+	local divider = Ink.follow(dictating, 0.32, 1, 210)
 	local inked, dried = Ink.inking(function(): boolean
 		return focused:get()
 	end, 620)
@@ -2603,6 +2537,7 @@ return ui.component(function(props: Props): Node
 					ui.div {
 						w_full = true,
 						h = DIVIDER_H,
+						opacity = function(): number return divider:get() end,
 						relative = true,
 						Ink.body {
 							absolute = true,
@@ -2623,11 +2558,13 @@ return ui.component(function(props: Props): Node
 							-- (Faint at rest, but clear: under this its
 							-- bands sank into the glass.)
 							base = 0.55,
+							-- The mic already fades this divider. Reuse its complete
+							-- stroke while focus moves instead of tracing it again.
 							land = function(): number
-								return inked:get()
+								return if dictating() then 1 else inked:get()
 							end,
 							fade = function(): number
-								return dried:get()
+								return if dictating() then 1 else dried:get()
 							end,
 							rise = function(): number
 								return risen:get()

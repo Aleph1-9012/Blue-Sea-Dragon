@@ -830,16 +830,13 @@ function M.ProviderMark(provider: string, size: number, fallback: () -> Node, la
 	}
 end
 
-function M.ActivityMark(chat: () -> Agent, plain: () -> Node, size: number?): Node
+function M.ActivityMark(chat: () -> Agent, size: number?): Node
 	local slot = size or 20
 	return ui.presence(function(): string
 		return agent_mark(chat())
 	end, function(id: string): Node
 		return M.ProviderMark(id, slot, function(): Node
-			if string.sub(id, 1, 4) == "acp." then
-				return RegistryMark { harness = id, size = slot, bare = true }
-			end
-			return plain()
+			return RegistryMark { harness = id, size = slot, bare = true }
 		end)
 	end)
 end
@@ -880,7 +877,7 @@ function M.Row(props: RowProps): Node
 	}
 end
 
-M.TOP_LINE = 6.2
+M.TOP_LINE = TOP.line
 function M.Top(p: TopProps): Node
 	return Art.paint(Art.fill(), function(): Node return top_trail(p) end)
 end
@@ -893,9 +890,11 @@ function M.ChipPool(bucket: () -> string): Node
 	return Art.paint(Art.fill(), function(): Node return chip_pool(bucket) end)
 end
 
-function M.ChipMark(bucket, plain, individual): Node
-	return ui.presence(bucket, function(id)
-		if not OWN[id] then return if individual then individual() else plain() end
+function M.ChipMark(chat: () -> Agent): Node
+	return ui.presence(function(): string
+		return M.bucket(chat())
+	end, function(id: string): Node
+		if not OWN[id] then return M.ActivityMark(chat) end
 		return Art.paint(Art.square(20), function(): Node
 			return ui.show(M.ready, function(): Node? return painted_mark("chipmark." .. id, 20, 19) end)
 		end)

@@ -293,13 +293,6 @@ local function bucket_of(id: string): string
 	return HarnessArt.bucket(chat_of(face(id)) or {})
 end
 
--- Use the tab-sized painting where it exists and the agent's individual mark otherwise.
-local function chip_mark(chat: () -> any, plain: () -> Node): Node
-	return HarnessArt.ChipMark(function(): string return HarnessArt.bucket(chat()) end, plain, function(): Node
-		return HarnessArt.ActivityMark(chat, plain)
-	end)
-end
-
 local function title(id: string): string
 	local c = chat_of(face(id))
 	return if c then c.title else ""
@@ -481,10 +474,8 @@ local Tab = ui.component(function(props: { chat: string, strip: any }): Node
 			ui.show(function(): boolean
 				return one_chat(id)
 			end, function(): Node
-				return chip_mark(function(): any
+				return HarnessArt.ChipMark(function(): any
 					return chat_of(face(id)) or {}
-				end, function(): Node
-					return tile(id)
 				end)
 			end, function(): Node
 				return tile(id)
@@ -564,7 +555,7 @@ local function working_chip(id: string, open: (string, boolean?) -> ()): Node
 				HarnessArt.ChipPool(function(): string return HarnessArt.bucket(chat()) end),
 			}
 		end),
-		ui.show(HarnessArt.on, function(): Node return chip_mark(chat, plain) end, plain),
+		ui.show(HarnessArt.on, function(): Node return HarnessArt.ChipMark(chat) end, plain),
 		ds.FadeText { name, max_w = LABEL_MAX, min_w = 0, text_size = "$font.size.sm", weight = "$font.weight.medium" },
 		ui.div {
 			w = SLOT, h = SLOT, shrink = 0, items = "center", justify = "center", pointer_events = "none",

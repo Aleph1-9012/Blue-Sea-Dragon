@@ -19,6 +19,7 @@ These controls respond to input, progress or motion. Open the drawing function t
 | On screen | Drawing code | Where it appears |
 | --- | --- | --- |
 | Send and Stop | [Dragon controls](../ds/blue_dragon/dragon.luau) and [ink blots](../ds/blue_dragon/ink.luau) | [Composer](../ds/composer.luau) and [layout](../ds/composer_layout.luau) |
+| Dictation wave and listening shell | [Wave](../ds/blue_dragon/voice.luau), [shell](../ds/blue_dragon/ink.luau) and [dark and light brushes](../assets/blue-dragon/voice/) | [Composer](../ds/composer.luau) |
 | Microphone, access sting, plan feelers and project sail | [Sea marks](../ds/blue_dragon/sea.luau#L198) | [Dictation](../screens/chat/dictation.luau) and [composer](../ds/composer.luau) |
 | Favorite model, fast mode and reasoning track | [Porpita](../ds/blue_dragon/sea.luau#L393), [wind](../ds/blue_dragon/sea.luau#L356) and [track](../ds/blue_dragon/sea.luau#L452) | [Model picker](../ds/model_picker.luau) and [effort slider](../ds/effort_slider.luau) |
 | Weekly and session limits, context bubble | [Egg string](../ds/blue_dragon/sea.luau#L592) and [usage gauges](../ds/blue_dragon/usage.luau) | [Composer](../ds/composer.luau) and [context usage](../ds/context_usage.luau) |

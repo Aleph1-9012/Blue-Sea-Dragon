@@ -183,7 +183,10 @@ local function Mic(target: string): Node
 		Sea.ManOWar {
 			on = function(): boolean return listening:get() end,
 			hover = function(): boolean return hovered:get() end,
-			level = function(): number? return M.levels:get()[1] end,
+			level = function(): number
+				if not listening:get() or M.phase:get() ~= "listening" then return 0 end
+				return M.levels:get()[1] or 0
+			end,
 		},
 	}
 end

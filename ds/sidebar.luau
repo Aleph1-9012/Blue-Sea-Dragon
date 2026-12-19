@@ -1437,9 +1437,7 @@ return ui.component(function(props: Props): Node
 				if place and place.timeline then ui.show(function(): boolean
 					return timeline() ~= nil and details.harness:get()
 				end, function(): Node
-					return HarnessArt.ActivityMark(cur, function(): Node
-						return agent(s, strong, cur)
-					end, 28)
+					return HarnessArt.ActivityMark(cur, 28)
 				end) else nil,
 			},
 			selected = chosen,

@@ -7,7 +7,7 @@
 -- its peach (`zeron.ink.peach`: the painting's few warm flecks, otherwise
 -- kept for things that need you), so every mark follows the scheme.
 --
--- The composer uses three ink shapes.
+-- The composer uses three base ink shapes.
 --
 --   stroke  Two dark bands either side of a pale core, ending in loose
 --           blots: position. As M.body, the composer's divider,
@@ -150,29 +150,11 @@ local function paint(c: any, washes: Washes, colours: { string }, fade: number, 
 	end
 end
 
--- Draws the first `land` share of `blots`, at `fade`: each in its share of
--- the box (`w`, `h`), its size in points, so a blot keeps its size at any
--- width.
-local function draw(c: any, blots: { Blot }, w: number, h: number, land: number, fade: number, grow: number?)
-	local _ = ui.theme.current:get()
-	local colours = ramp()
-	local n = math.floor(#blots * math.clamp(land, 0, 1) + 0.5)
-	if n == 0 or fade <= 0 then return end
-	local marks = washes(blots, n, function(b: Blot): (number, number)
-		return b.x * w, b.y * h
-	end, grow)
-	paint(c, marks, colours, fade)
-end
-
-local function read(f: (() -> number)?, default: number): number
-	return if f then f() else default
-end
-
 -- STROKE: along the width, two dark bands either side of a pale core, its
 -- head (left) blunt and darkest, its tail thinning into loose blots. Painted
 -- along its length (so `land` draws it out from the head), light under dark
 -- at each step.
-function M.stroke_blots(id: string, steps: number, size: number): { Blot }
+local function stroke_blots(id: string, steps: number, size: number): { Blot }
 	local random = stream(seed_of(id))
 	local blots: { Blot } = {}
 	local HEAD, TAIL = 0.6, 0.97
@@ -265,24 +247,70 @@ function M.disc_blots(id: string, count: number, size: number): { Blot }
 	return in_paint_order(blots)
 end
 
--- A canvas of `blots`. `land` (0 to 1) how much of it is down, `fade` a
--- scale on its alpha, `grow` on its blots' size (a wash spreading under the
--- pointer). Each is a function, read as it draws: change what it reads and
--- the canvas draws again.
-function M.canvas(props: { [string]: any }, blots: { Blot }): Node
-	local land, fade, grow, base = props.land, props.fade, props.grow, props.base
-	local p = table.clone(props)
-	p.land, p.fade, p.grow, p.base = nil, nil, nil, nil
-	p.pointer_events = p.pointer_events or "none"
-	p.draw = function(c: any, w: number, h: number)
-		-- `base` (a number): every blot first at that alpha, so the mark is
-		-- there faintly whatever `land` has drawn over it.
-		if base then
-			draw(c, blots, w, h, 1, base, nil)
-		end
-		draw(c, blots, w, h, read(land, 1), read(fade, 1), if grow then grow() else nil)
+-- Positions follow the size of the button, while the bristles keep their size in points.
+function M.canvas(blots: { Blot }, effect: { land: State<number>?, grow: State<number>? }): Node
+	return ui.canvas {
+		w_full = true, h_full = true, pointer_events = "none",
+		draw = function(c: any, w: number, h: number)
+			local _ = ui.theme.current:get()
+			local land = if effect.land then effect.land:get() else 1
+			local n = math.floor(#blots * math.clamp(land, 0, 1) + 0.5)
+			if n == 0 then return end
+			local marks = washes(blots, n, function(b: Blot): (number, number)
+				return b.x * w, b.y * h
+			end, if effect.grow then effect.grow:get() else nil)
+			paint(c, marks, ramp(), 1)
+		end,
+	}
+end
+
+-- The shell opens from a narrow hinge. Lay down its blue scallops before
+-- drawing the ribs so the fine pearl marks survive at toolbar size.
+local function shell_blots(warm: boolean): { Blot }
+	local random = stream(seed_of("listening"))
+	local marks = {}
+	local function dab(x: number, y: number, r: number, a: number, tone: number, peach: boolean?)
+		table.insert(marks, blot(random, {
+			x = x, y = y, r = r, dir = a, stretch = 1.2,
+			dark = tone, alpha = .92, peach = peach,
+		}))
 	end
-	return ui.canvas(p)
+	local lip = { {2.6, 9.3}, {4, 6.4}, {6.6, 4.3}, {9.6, 3.5}, {12.8, 4}, {15.7, 5.9}, {17.5, 8.9} }
+	for i, tip in lip do
+		local angle = math.atan2(tip[2] - 16.5, tip[1] - 10.5)
+		for step = 1, 7 do
+			local t = step / 7
+			local x = 10.5 + (tip[1] - 10.5) * math.pow(t, .74)
+			local y = 16.5 + (tip[2] - 16.5) * t
+			dab(x, y, 1 + t, angle, if i % 2 == 0 then .72 else .98)
+			if step == 7 then
+				dab(x, y - .6, 1.06, angle, .28, warm)
+			elseif i % 2 == 0 and step > 1 then
+				dab(x - .25, y, .88, angle, .09, warm and step > 4)
+			end
+		end
+	end
+	dab(7.6, 16.7, 1.15, -.4, .64)
+	dab(13, 16.3, 1.14, .4, .56)
+	dab(10.4, 16.2, 1.67, 0, .18, true)
+	return marks
+end
+
+-- The two shell poses only differ in pigment. Share their finished
+-- paths across mic presses and read the current palette at draw time.
+local shells: { [boolean]: Washes } = {}
+function M.scallop(warm: boolean): Node
+	local box = Art.square(20)
+	box.aria_hidden = true
+	box.draw = function(c: any)
+		local _ = ui.theme.current:get()
+		if not shells[warm] then
+			local marks = shell_blots(warm)
+			shells[warm] = washes(marks, #marks, function(b: Blot): (number, number) return b.x, b.y end)
+		end
+		paint(c, shells[warm], ramp(), 1, { 7, 6, 5, 4, 3, 2, 1, 8 })
+	end
+	return ui.canvas(box)
 end
 
 -- THE BODY: the painting's foot as a divider, and the pale stalk its
@@ -291,7 +319,7 @@ end
 -- From its head the stalk rises to `to` (points: in from the box's right,
 -- down from its top), under a fan's hub. Its head sits `head` points left of
 -- the stalk's top. The stroke inks from its head to its tail as `land` goes
--- from 0 to 1; `base`, `land` and `fade` as M.canvas's. The stalk is only
+-- from 0 to 1. The base stays visible as the focused ink fades. The stalk is only
 -- there as a message goes: `rise` (0 to 1) draws it from the head up into
 -- the hub, `dry` its strength (M.pulse's pair).
 local BODY_H, STALK = 9, 9
@@ -309,7 +337,7 @@ local function body_stroke(): { Blot }
 	if cached then return cached end
 	-- (160 steps: at 80 its blots barely met along a wide composer and the
 	-- body read as scattered specks.)
-	local stroke = M.stroke_blots("composer-body", 160, 4.4)
+	local stroke = stroke_blots("composer-body", 160, 4.4)
 	-- Lay the thin pale core over the dark bands. The loose blots use the middle tone.
 	for _, b in stroke do
 		b.x = 1 - b.x
@@ -327,9 +355,7 @@ end
 
 local function stroke_body(props: { [string]: any }): Node
 	local land, fade, base, rise, dry, to, head = props.land, props.fade, props.base, props.rise, props.dry, props.to, props.head
-	local p = table.clone(props)
-	p.land, p.fade, p.base, p.rise, p.dry, p.to, p.head = nil, nil, nil, nil, nil, nil, nil
-	p.pointer_events = "none"
+	local p = { w_full = true, h_full = true, pointer_events = "none" }
 	local stroke = body_stroke()
 	-- The stalk's blots, from the head up: `t` how far down it (0 at the
 	-- hub), `x` a step aside (points); a few flecks of peach, as the
@@ -367,15 +393,13 @@ local function stroke_body(props: { [string]: any }): Node
 			end
 			paint(c, marks, colours, alpha, BODY_ORDER)
 		end
-		if base then
-			pass(1, base)
-		end
-		pass(read(land, 1), read(fade, 1))
-		local strength = read(dry, 0)
+		pass(1, base)
+		pass(land(), fade())
+		local strength = dry()
 		if strength <= 0 then
 			return
 		end
-		local n = math.floor(#stalk * math.clamp(read(rise, 0), 0, 1) + 0.5)
+		local n = math.floor(#stalk * math.clamp(rise(), 0, 1) + 0.5)
 		if n == 0 then return end
 		local marks = washes(stalk, n, function(b: Blot): (number, number)
 			local t = b.t :: number
@@ -389,7 +413,7 @@ end
 
 -- A state that anime moves toward `to` whenever `when()` changes: `on` (the
 -- value while true) or `off`, over `ms`. With motion reduced it jumps.
-function M.follow(when: () -> boolean, on: number, off: number, ms: number, ease: string?): any
+function M.follow(when: () -> boolean, on: number, off: number, ms: number): State<number>
 	local value = ui.use_state(if when() then on else off)
 	local last_target = value:peek()
 	ui.effect(function()
@@ -400,7 +424,7 @@ function M.follow(when: () -> boolean, on: number, off: number, ms: number, ease
 			value:set(target)
 			return
 		end
-		anime.animate(value, { value = target, duration = ms, ease = ease or "out(2)" })
+		anime.animate(value, { value = target, duration = ms, ease = "out(2)" })
 	end)
 	return value
 end
@@ -410,10 +434,7 @@ function M.body(props: { [string]: any }): Node
 	local box = table.clone(props)
 	for _, key in { "land", "fade", "base", "rise", "dry", "to", "head" } do box[key] = nil end
 	return Art.paint(box, function(): Node
-		return stroke_body {
-			w_full = true, h_full = true, base = props.base, to = props.to, head = props.head,
-			land = props.land, fade = props.fade, rise = props.rise, dry = props.dry,
-		}
+		return stroke_body(props)
 	end)
 end
 

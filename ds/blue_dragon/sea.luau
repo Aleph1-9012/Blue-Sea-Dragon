@@ -698,14 +698,13 @@ local function painted_manowar(props: ManOWarProps, box: number): Node
 	end)
 end
 
-export type WindProps = { on: (() -> boolean)?, visible: (() -> boolean)?, w: number?, h: number? }
+export type WindProps = { on: () -> boolean, visible: () -> boolean, w: number?, h: number? }
 
 local function painted_wind(props: WindProps, bw: number, bh: number): Node
 	local on = eased(props.on, 300)
 	-- The picker retains hidden controls, so its caller supplies their visible state.
-	local is_on, visible = props.on or never, props.visible
 	local t = M.clock(function(): boolean
-		return (visible == nil or visible()) and is_on()
+		return props.visible() and props.on()
 	end)
 	return canvas(bw, bh, function(c, ink, w, h)
 		M.draw_wind(c, ink, w / 2, h / 2, w, t:get(), on:get())
