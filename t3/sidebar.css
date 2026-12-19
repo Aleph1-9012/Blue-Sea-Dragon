@@ -1,0 +1,164 @@
+/* The rim follows the sidebar width. The waterline sits inside the resize handle. */
+:root {
+  --bsd-water: url('artwork/sidebar/marks/water.png#width=10');
+  --bsd-rim: url('artwork/sidebar/rims/354.png#width=218');
+  --bsd-lens: url('artwork/sidebar/marks/lens.png#width=24');
+  --bsd-plus: url('artwork/sidebar/marks/plus.png#width=24');
+  --bsd-fan: url('artwork/sidebar/activity/dark/fan1.png#width=52');
+  --bsd-wide: url('artwork/sidebar/activity/dark/fan2.png#width=50');
+  --bsd-open: url('artwork/sidebar/activity/dark/fan1-open.png#width=65');
+  --bsd-small: url('artwork/sidebar/activity/dark/fan4.png#width=48');
+  --bsd-wash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 270 65' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.071' numOctaves='3' result='a'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='a' scale='5' xChannelSelector='R' yChannelSelector='G' result='b'/%3E%3CfeColorMatrix in='a' values='0 0 0 0 .5 0 0 0 0 .7 0 0 0 0 1 0 0 0 .29 -.074'/%3E%3CfeComposite in2='b' operator='atop'/%3E%3C/filter%3E%3Crect x='4' y='4' width='262' height='57' rx='12' fill='%23284980' fill-opacity='.29' stroke='%235685d2' stroke-opacity='.57' stroke-width='1.45' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+[data-slot="sidebar-inner"] {
+  position: relative;
+}
+
+[data-slot="sidebar-inner"]::before,
+[data-slot="sidebar-inner"]::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+}
+
+[data-slot="sidebar-inner"]::before {
+  inset: calc(var(--workspace-topbar-height) - 6px) 0 auto 21px;
+  height: 20px;
+  background: var(--bsd-rim) top / 100% 100% no-repeat;
+}
+
+[data-slot="sidebar-inner"]::after {
+  inset: calc(var(--workspace-topbar-height) + 5px) 0 5px auto;
+  width: 8px;
+  background: var(--bsd-water) center top / 100% auto repeat-y;
+}
+
+[data-slot="sidebar-group"]:not([role="presentation"]) :is(.lucide-search,.lucide-square-pen) {
+  stroke: none;
+  background: var(--bsd-lens) center / contain no-repeat;
+  width: 20px;
+  height: 20px;
+}
+
+[data-slot="sidebar-group"]:not([role="presentation"]) .lucide-square-pen {
+  background-image: var(--bsd-plus);
+}
+
+:root:not(.dark) [data-slot="sidebar-group"]:not([role="presentation"]) :is(.lucide-search,.lucide-square-pen) {
+  filter: brightness(.55) saturate(1.8);
+}
+
+/* Leave T3's grouped connectors and row heights intact, including the slim view. */
+[data-thread-item]:not(:has([data-testid="sidebar-row-outline"])) {
+  position: relative;
+  background: var(--bsd-water) 16px top / 7px auto repeat-y;
+}
+
+[data-thread-item]:nth-child(5n+1) {
+  --bsd-fan: var(--bsd-wide);
+}
+
+[data-thread-item]:nth-child(5n+2),
+[data-thread-item][data-sidebar-section="settled"] {
+  --bsd-fan: var(--bsd-small);
+}
+
+[data-thread-item]:has([aria-current="page"]) {
+  --bsd-fan: var(--bsd-open);
+}
+
+[data-thread-item]:not(:has([data-testid="sidebar-row-outline"]))::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  inset: 0 auto 0 9px;
+  width: 49px;
+  background: var(--bsd-fan) center / contain no-repeat;
+  transform-origin: 11px center;
+  transform: scale(var(--bsd-spread, 1));
+  filter: var(--bsd-pigment, none);
+}
+
+:root:not(.dark) [data-thread-item] {
+  --bsd-pigment: saturate(1.75) brightness(.92);
+}
+
+[data-thread-item]:has([aria-current="page"])::before {
+  --bsd-spread: 1.14;
+}
+
+[data-thread-item] > [data-sidebar-row]:not([data-testid="sidebar-row-outline"]) {
+  padding-inline-start: 56px;
+}
+
+[data-thread-item] > [aria-current="page"] {
+  background: var(--bsd-wash) right center / calc(100% - 28px) 100% no-repeat;
+}
+
+[data-sidebar-row^="draft:"][aria-current="page"] {
+  background: var(--bsd-wash) center / 100% 100% no-repeat;
+}
+
+:is([data-thread-item] > [aria-current="page"], [data-sidebar-row^="draft:"][aria-current="page"]):not(:focus-visible,.ring-1,.shadow-lg) {
+  box-shadow: none;
+}
+
+[data-thread-item] [data-sidebar-row] span[dir].text-start {
+  font-weight: 500;
+}
+
+.dark [data-thread-item] [aria-current="page"] span[dir].text-start {
+  color: #aed2ff;
+}
+
+[data-thread-item][data-sidebar-section="working"]::before {
+  --bsd-fan: var(--bsd-open);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-thread-item]::before {
+    transition: transform .32s cubic-bezier(.22,.7,.25,1);
+  }
+
+  [data-thread-item][data-sidebar-section="working"]::before {
+    animation: bsd-fan-current 3.4s ease-in-out infinite alternate var(--bsd-motion);
+  }
+
+  @keyframes bsd-fan-current {
+    from { rotate: -4deg }
+    to { rotate: 5deg }
+  }
+}
+
+/* Only the three built-in providers with unique SVG viewports have matching ink assets. */
+:is([data-chat-composer-form],[data-thread-item]) svg[viewBox="100 100 411 411"] {
+  fill: none;
+  background: url('artwork/providers/icons/openai.png#width=26') center / contain no-repeat;
+  opacity: 1;
+}
+
+:root:not(.dark) :is([data-chat-composer-form],[data-thread-item]) svg[viewBox="100 100 411 411"] {
+  filter: brightness(.25) saturate(2);
+}
+
+:is([data-chat-composer-form],[data-thread-item]) svg[viewBox="0 0 256 257"] {
+  fill: none;
+  background: url('artwork/providers/icons/claude.png#width=26') center / contain no-repeat;
+  opacity: 1;
+}
+
+:is([data-chat-composer-form],[data-thread-item]) svg[viewBox="0 0 128 128"]:has(>image) {
+  background: url('artwork/providers/icons/antigravity.png#width=26') center / contain no-repeat;
+  opacity: 1;
+}
+
+:is([data-chat-composer-form],[data-thread-item]) svg[viewBox="0 0 128 128"] > image {
+  opacity: 0;
+}
+
+[data-thread-item] span:only-child > svg:only-child:is([viewBox="100 100 411 411"],[viewBox="0 0 256 257"],[viewBox="0 0 128 128"]:has(>image)) {
+  scale: 1.43;
+}

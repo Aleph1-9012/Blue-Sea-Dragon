@@ -1,12 +1,23 @@
 # Blue Sea Dragon
 
-An ink-painted look for Zeron. Koi swim under your chats, and sea creatures paint the sidebar, the composer and the side panel. It works in light and dark mode.
+An ink-painted theme for **Zeron** and **T3 Code**. Four koi swim beneath your chats. A crab and an orchid jellyfish share the tools panel. Both editions include light and dark palettes.
+
+| App | Download | Installation |
+| --- | --- | --- |
+| T3 Code · web and desktop | [Blue Sea Dragon JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/t3-v1.0.0/blue-sea-dragon.json) | **Settings → Appearance → Add theme** · [Guide and previews](t3/README.md) |
+| Zeron | [Signed template](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.7/blue-sea-dragon.zeron-template) | **Templates → Install** · [Guide](#install-in-zeron) |
 
 https://github.com/user-attachments/assets/3e0aa5b3-4b4b-482d-bc27-1270e54389b4
 
 [Browse the artwork](artwork/README.md) · [Koi pond](artwork/pond/README.md) · [Provider icons](artwork/providers/README.md) · [Sidebar](artwork/sidebar/README.md) · [Crab and jellyfish](artwork/panel/README.md)
 
-## Install
+## T3 Code
+
+[Download the JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/t3-v1.0.0/blue-sea-dragon.json) and import it with **Settings → Appearance → Add theme → Choose files → Add theme**. [Adjust the artwork and motion](t3/README.md#make-it-yours) in the theme editor.
+
+![Blue Sea Dragon in T3 Code with the tools panel open](media/t3/launch.webp)
+
+## Install in Zeron
 
 1. In Zeron, open **Templates** and click **Install**.
 2. Paste this repo's link and click **Install**.
@@ -17,12 +28,12 @@ Made for Zeron 0.3.31.
 
 To go back to Zeron's own look, click **Use** on Zeron in **Templates**.
 
-## New chat
+### New chat
 ![Blue Sea Dragon in dark mode](media/dark.webp)
 
 ![A new chat in Blue Sea Dragon](media/new-chat.webp)
 
-## Light mode
+### Light mode
 
 ![Blue Sea Dragon in light mode](media/light.webp)
 
@@ -32,6 +43,7 @@ Zeron installs the signed [blue-sea-dragon.zeron-template](blue-sea-dragon.zeron
 
 | Folder | What it does |
 | --- | --- |
+| [t3](t3/) | Contains the importable T3 Code theme, its source and offline tests. |
 | [screens](screens/) | Places the pond behind chats, connects the tools panel and paints the session tabs. |
 | [ds](ds/) | Overrides Zeron's controls, layout, colors and materials. |
 | [ds/blue_dragon](ds/blue_dragon/) | Draws the artwork and runs the animation. The [artwork guide](artwork/README.md) maps each feature to its Luau source. |

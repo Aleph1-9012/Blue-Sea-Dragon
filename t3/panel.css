@@ -1,0 +1,245 @@
+/* Draw only on the launcher and inline details, never over previews or tools. */
+[data-thread-details-card] {
+  background: var(--background) !important;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+[data-right-panel-surface-content]:has(> [data-surface-launcher-keys]),
+[data-thread-details-panel=inline] [data-thread-details-card] {
+  position: relative;
+
+  &::before {
+    content: "";
+    display: var(--bsd-panel-art);
+    position: absolute;
+    inset: -5px 4px 0 0;
+    pointer-events: none;
+    z-index: 2;
+    scale: -1 1;
+    background: var(--bsd-rim) top / 100% 20px no-repeat,
+                var(--bsd-water) right 1px top 12px / 7px auto repeat-y;
+  }
+}
+
+/* At wide widths the details card and the launcher can both be open. */
+main:has([data-surface-launcher-keys]) [data-thread-details-card] {
+  --bsd-panel-art: none;
+}
+
+[data-thread-details-card] svg {
+  color: light-dark(#315578,#98beef);
+}
+
+[data-surface-launcher-keys] {
+  container-type: inline-size;
+  align-items: safe center;
+  padding: 0 8px;
+}
+
+[data-surface-launcher-keys] > div {
+  max-width: 380px;
+
+  @media (height < 640px) {
+    padding-block: 0;
+  }
+}
+
+[data-surface-launcher-keys] h3 {
+  font: bold 1.13rem Georgia,serif;
+}
+
+[data-surface-launcher-keys] svg {
+  color: light-dark(#285794,#a2c9fa);
+}
+
+@container (min-width: 360px) {
+  [data-surface-launcher-keys] h3 + div {
+    position: relative;
+    background: var(--bsd-water) center / 4px auto repeat-y;
+
+    &::after {
+      content: "";
+      display: var(--bsd-panel-art);
+      position: absolute;
+      pointer-events: none;
+      width: 39px;
+      height: 60px;
+      left: calc(50% - 20px);
+      top: calc(100% - 6px);
+      transform-origin: 50% 4px;
+      background: url('artwork/panel/colony/tentacle.png#width=37') top / 100% 100% no-repeat;
+
+      @media (height < 700px) {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion:no-preference) {
+        animation: bsd-sway 4.7s ease-in-out alternate infinite var(--bsd-motion);
+      }
+    }
+
+    & > div {
+      width: 50%;
+      padding: 0 2px;
+
+      &:nth-child(even) {
+        align-self: flex-end;
+      }
+
+      &:nth-child(odd) {
+        text-align: right;
+      }
+
+      &:nth-child(odd) button:first-child, &:nth-child(odd)[aria-disabled] {
+        flex-direction: row-reverse;
+        text-align: right;
+      }
+
+      &:nth-child(odd) button + button {
+        right: 80px;
+      }
+    }
+
+    & button:first-child, & [aria-disabled] {
+      height: 37px;
+      padding-inline: 2px;
+      gap: 5px;
+
+      & > span:first-child {
+        width: 48px;
+        height: 34px;
+        align-items: center;
+        justify-content: center;
+
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: url('artwork/panel/colony/bell-l.png#width=58') center / cover no-repeat;
+        }
+
+        & svg {
+          position: relative;
+          color: #d2e6ff;
+          width: 14px;
+        }
+      }
+
+      & > kbd {
+        order: 0;
+        color: light-dark(#3d5476,#90abda);
+        background: transparent;
+      }
+
+      & > span:nth-child(2) {
+        order: 1;
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    & > div:nth-child(even) span:first-child::before {
+      scale: -1 1;
+    }
+  }
+}
+
+:is([data-surface-launcher-keys] > div, [data-thread-details-panel=inline][data-density=full] [data-thread-details-card] > div > [data-slot=scroll-area-viewport]) {
+  &::before, &::after {
+    display: var(--bsd-panel-art);
+    content: "";
+    pointer-events: none;
+    margin-inline: auto;
+  }
+
+  &::before {
+    width: min(94%, 302px);
+    height: 90px;
+
+    @media (height >= 640px) {
+      height: 108px;
+    }
+
+    @media (height < 500px) {
+      display: none;
+    }
+    background:
+      url('artwork/panel/colony/holdfast.png#width=35') center bottom 1px/35px 14px no-repeat,
+      url('artwork/panel/crab/resting.png#width=155') right 6% bottom 12px/128px auto no-repeat,
+      url('artwork/panel/colony/wood.png#width=225') center bottom 5px/100% auto no-repeat;
+  }
+
+  &::after {
+    width: 84px;
+    height: 112px;
+    margin-block: 33px 12px;
+
+    @media (height >= 740px) {
+      [data-surface-launcher-keys] & {
+        margin-top: 73px;
+      }
+    }
+    background:
+      url('artwork/panel/jellyfish/bell-dark.png#width=84') center 5px/84px 36px,
+      url('artwork/panel/jellyfish/inner-right-dark.png#width=31') 34px 25px/31px 87px,
+      url('artwork/panel/jellyfish/inner-left-dark.png#width=22') 22px 25px/22px 87px,
+      url('artwork/panel/jellyfish/outer-right-dark.png#width=26') 45px 25px/26px 87px,
+      url('artwork/panel/jellyfish/outer-left-dark.png#width=27') 10px 25px/27px 87px,
+      url('artwork/panel/jellyfish/fringe-dark.png#width=66') center 25px/84px 64px;
+    background-repeat: no-repeat;
+    transform-origin: 50% 21%;
+    rotate: 25deg;
+    animation: bsd-swim 32s linear infinite, bsd-bell 2.13s ease-in-out infinite;
+    animation-play-state: var(--bsd-motion);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none !important;
+    }
+
+    @media (height < 640px) {
+      display: none;
+    }
+  }
+}
+
+@keyframes bsd-sway {
+  from { rotate: -7deg }
+  to { rotate: 8deg }
+}
+
+/* Bell shortens on release. The arms follow the rim after it draws in. */
+@keyframes bsd-bell {
+  24% {
+    background-size: 63px 43px,31px 85px,22px 85px,26px 86px,27px 86px,64px 68px;
+    background-position: center 1px,36px 24px,20px 26px,43px 25px,12px 25px,center 28px;
+  }
+
+  46% {
+    background-position: center 3px,32px 28px,24px 28px,40px 27px,14px 27px,center 30px;
+  }
+
+  84% {
+    background-position: center 5px,35px 25px,21px 25px,46px 25px,9px 25px,center 25px;
+  }
+}
+
+/* Samples of the original 32-second pose curve. Turn about the bell, not the trails. */
+@keyframes bsd-swim {
+  0%,100% { translate: -45px -4px; rotate: 49deg }
+  6.25% { translate: -25px -3px; rotate: 53deg }
+  12.5% { translate: -7px -1px; rotate: 53deg }
+  18.75% { translate: 17px -1px; rotate: 61deg }
+  25% { translate: 37px 4px; rotate: 58deg }
+  31.25% { translate: 57px 6px; rotate: 36deg }
+  37.5% { translate: 70px 2px; rotate: 0deg }
+  43.75% { translate: 66px -3px; rotate: -34deg }
+  50% { translate: 48px -3px; rotate: -54deg }
+  56.25% { translate: 22px 0; rotate: -58deg }
+  62.5% { translate: 1px 5px; rotate: -54deg }
+  68.75% { translate: -26px 5px; rotate: -52deg }
+  75% { translate: -49px 5px; rotate: -36deg }
+  81.25% { translate: -67px 0; rotate: -5deg }
+  87.5% { translate: -70px -4px; rotate: 23deg }
+  93.75% { translate: -60px -7px; rotate: 43deg }
+}
