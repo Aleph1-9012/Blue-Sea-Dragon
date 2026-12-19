@@ -1,14 +1,16 @@
 # Blue Sea Dragon for T3 Code
 
-[Download blue-sea-dragon.json](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/t3-v1.0.0/blue-sea-dragon.json) · [Release notes](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/tag/t3-v1.0.0) · [Zeron edition](../README.md#install-in-zeron)
+**[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/Blue-Sea-Dragon-Setup.zip)** · [Download JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/blue-sea-dragon.json) · [Zeron edition](../README.md#install-in-zeron)
 
-One file includes both palettes, the artwork and the motion. T3 loads it through its built-in theme picker. You can use it offline without a plugin, a patched app or a running script.
+Choose [**desktop setup**](live/README.md) for the Zeron swimming simulation, interactive pads and ripples. Extract the ZIP, run the setup file for your computer and paste the folder it prints into **View → Use Custom Frontend**.
+
+The **JSON theme** below works on desktop and web through the built-in theme picker. It includes both palettes and uses CSS animation. Both editions work offline without a separate background process.
 
 ![The four koi, painted sidebar and tools launcher on a new T3 thread](../media/t3/launch.webp)
 
-## Install
+## Install the JSON theme
 
-1. Download the **JSON** file above.
+1. Choose **Download JSON** above.
 2. Open **Settings → Appearance → Add theme** in T3 Code.
 3. Click **Choose files**, select `blue-sea-dragon.json` and click **Add theme**. T3 activates the theme.
 4. Choose **Dark**, **Light** or **System**. Open a thread or start a new one to see the pond.
@@ -35,9 +37,11 @@ To keep the branch and worktree row below your messages, enable **Settings → A
 
 ![The same sample conversation on warm paper](../media/t3/day.webp)
 
-## How it works
+## How the JSON theme works
 
-The original [koi](../artwork/pond/README.md) follow four curved paths. Each fish bends in five sections, with the tail trailing the turn. The pond fades behind messages to keep text readable. The jellyfish uses six layers of the [original painting](../artwork/panel/README.md). On short windows, it makes room for tools.
+The four [koi](../artwork/pond/README.md) swim along smooth loops. Each tail turns at its narrow joint and follows the body through turns. The fish and lily pads shrink to fit narrow windows and stop growing at their original Zeron sizes. The pond fades behind messages to keep text readable.
+
+The jellyfish follows positions and headings sampled from Zeron’s 32-second swim. Its bell pulses while two groups of arms trail the turn. The build combines the six [original layers](../artwork/panel/README.md) into three moving parts. On short windows, it makes room for tools.
 
 T3's [theme format](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/appearance.md#custom-css) uses CSS. The swimming paths loop, while Zeron runs a live Luau simulation. T3 keeps its own tool actions, provider setup and thread groups. The theme recognizes the built-in OpenAI, Claude and Antigravity marks. Other providers keep their own icons. The screenshots show a local demo project with sample messages.
 
@@ -56,6 +60,8 @@ python -B t3/test_theme.py
 [build.py](build.py) maps the [Zeron palettes](../ds/themes/) to T3's 61 color roles and embeds the art as WebP and SVG. It checks T3's [100,000-character CSS limit](https://github.com/pingdotgg/t3code/blob/v0.1.16/packages/contracts/src/server.ts#L1019) and [256 KiB file limit](https://github.com/pingdotgg/t3code/blob/v0.1.16/apps/web/src/components/settings/ThemeImportDialog.tsx#L38).
 
 - [pond.py](pond.py) builds the pigments, body bends, swim paths and ripple.
+- [paint.py](paint.py) encodes the images and packages the SVG backgrounds.
+- [panel.py](panel.py) samples the jellyfish pose track and assembles its moving layers.
 - [workspace.css](workspace.css) places the pond and paints the composer using [marks](marks/) rendered from the original Luau painters.
 - [sidebar.css](sidebar.css) styles thread selection, Cerata and the provider icons.
 - [panel.css](panel.css) paints the launcher and thread details, including the jellyfish and crab.

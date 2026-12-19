@@ -1,14 +1,11 @@
 """Build the self-contained T3 pond from the original koi and lily pad art."""
 
-import base64
-import io
-import math
-from itertools import pairwise
 from pathlib import Path
-from urllib.parse import quote
 
 import numpy as np
 from PIL import Image
+
+from paint import STILL, background, webp
 
 
 def smooth(low, high, value):
@@ -90,81 +87,63 @@ def paint_koi(root, name):
     return Image.fromarray(np.clip(np.rint(np.dstack((color, alpha)) * 255), 0, 255).astype("uint8"))
 
 
-def asset(key, image, width, rendered):
-    """Original artwork only. A small alpha palette keeps T3's theme JSON under its cap."""
-    bitmap = image.resize((width, round(width * image.height / image.width)), Image.Resampling.LANCZOS)
-    buffer = io.BytesIO()
-    bitmap.save(buffer, "WEBP", quality=57, alpha_quality=14, method=6)
-    data = base64.b64encode(buffer.getvalue()).decode("ascii")
+def asset(key, image, width, rendered, quality=42):
+    href = webp(image, width, quality, alpha=14)
     height = round(rendered * image.height / image.width)
     return (
         f"<image id='{key}' x='{-rendered // 2}' y='{-height // 2}' width='{rendered}' "
-        f"height='{height}' href='data:image/webp;base64,{data}'/>"
+        f"height='{height}' href='{href}'/>"
     )
 
 
-def background(content):
-    svg = f"<svg xmlns='http://www.w3.org/2000/svg'>{content}</svg>"
-    url = quote(svg, safe=" /:;,()@.'=+*{}!-")
-    return f'url("data:image/svg+xml,{url}")'
-
-
 def bank(upper, lower, right):
-    """Anchor each pond quarter to its corner, leaving portrait composers clear."""
-    x, horizontal = ("50%", "Max") if right else ("0", "Min")
+    """Keep the Zeron point sizes on large displays. Fit a smaller pond into narrow splits."""
+    # Percentage origins make Chromium recompute even the top-left viewport on resize.
+    x = "100%" if right else "0%"
 
-    def corner(content, y, top, vertical):
+    def corner(content, y, top):
         if right:
-            content = f"<g transform='translate(660) scale(-1 1)'>{content}</g>"
+            content = f"<g transform='scale(-1 1)'>{content}</g>"
         return (
-            f"<svg x='{x}' y='{y}' width='50%' height='50%' overflow='visible' "
-            f"viewBox='0 {top} 660 460' preserveAspectRatio='x{horizontal}Y{vertical} meet'>"
+            f"<svg x='{x}' y='{y}' width='min(50%,660px)' height='min(50%,460px)' "
+            f"overflow='visible' viewBox='0 {top} 660 460' preserveAspectRatio='xMinYMin meet'>"
             f"{content}</svg>"
         )
 
-    return corner(upper, 0, 0, "Min") + corner(lower, "50%", 460, "Max")
+    return corner(upper, "0%", 0) + corner(lower, "100%", 920)
 
 
-# A body length is 200 units, plus a 10-unit art margin on each end.
-# Reuse the shader's travelling wave. The shoulder eases off the stroke
-# before the last sweep reaches the tail. Matching offsets at every joint
-# keep the ink continuous between strips as they change angle.
-JOINTS = (-110, -73, -43, -10, 38, 110)
+# The four paintings share a narrow tail joint at (-27,5) in body coordinates.
+# A short overlap under the scales lets the fork turn without opening a seam.
+CLIPS = (
+    "<clipPath id='body'><path d='M-29 -60H110V80H-29Z'/></clipPath>"
+    "<clipPath id='tail'><path d='M-110 -60H-25L-22 6L-25 23L-32 29V80H-110Z'/></clipPath>"
+)
 
 
-def wave(x, time):
-    q = max(0, 0.5 - x / 200)
-    amplitude = 200 * (0.025 + q * (-0.065 + 0.14 * q))
-    lag = smooth(0.18, 0.90, q)
-    time = (time - 0.07 * lag) % 1
-    effort = 0.08 + 0.85 * smooth(0, 0.12, time) * (1 - smooth(0.49, 0.73, time))
-    phase = 2 * math.pi * ((time + 0.07 * lag) % 1)
-    return amplitude * effort * math.sin(3 * phase + 6.35 * (1 - q))
+# Shoulder recoil leads the fork. Two diminishing sweeps give way to a glide.
+STROKE = (
+    ".body{transform-origin:32px 3px;animation:lean var(--d) ease-in-out var(--p) infinite}"
+    ".tail{transform-origin:-27px 5px;animation:beat var(--d) ease-in-out var(--p) infinite,"
+    "var(--turn) var(--lap) linear var(--p) infinite}"
+    "@keyframes lean{0%,73%,100%{rotate:0deg}10%{rotate:2deg}26%{rotate:-2deg}"
+    "43%{rotate:1.5deg}59%{rotate:-1deg}}"
+    "@keyframes beat{0%,83%,100%{transform:rotate(0deg)}16%{transform:rotate(-12deg)}"
+    "33%{transform:rotate(12deg)}50%{transform:rotate(-9deg)}67%{transform:rotate(5deg)}}"
+)
 
 
-def spine():
-    clips, frames = [], []
-    for i, (x0, x1) in enumerate(pairwise(JOINTS)):
-        clips.append(
-            f"<clipPath id='k{i}'><rect x='{x0}' y='-75' width='{x1 - x0 + 1}' height='160'/></clipPath>"
-        )
-        keys = []
-        for tick in range(0, 101, 5):
-            y0, y1 = wave(x0, tick / 100), wave(x1, tick / 100)
-            slope = (y1 - y0) / (x1 - x0)
-            offset = y0 - slope * x0
-            keys.append(f"{tick}%{{transform:matrix(1,{slope:.3f},0,1,0,{offset:.1f})}}")
-        frames.append(
-            f".w{i}{{clip-path:url(#k{i});animation:w{i} var(--d) linear var(--p) infinite}}"
-            f"@keyframes w{i}{{{''.join(keys)}}}"
-        )
-    return "".join(clips), "".join(frames)
+def swim_path(knots):
+    """A closed uniform cubic spline keeps curvature continuous across turns and the lap seam."""
+    p = np.asarray(knots)
+    q, r, s = (np.roll(p, -i, axis=0) for i in (1, 2, 3))
+    start = (p[0] + 4 * q[0] + r[0]) / 6
+    curves = np.stack(((2 * q + r) / 3, (q + 2 * r) / 3, (q + 4 * r + s) / 6), axis=1)
+    return np.vstack((start, curves.reshape(-1, 2)))
 
 
-def turn_frames(key, points, length):
-    """Sample the fixed cubic swim path. Bend the rear two joints toward
-    the previous heading, then let them straighten as the turn ends."""
-    controls = np.array(points).reshape(-1, 2)
+def turn_frames(key, controls, length):
+    """Steer the tail toward the tangent a third of a body length behind the shoulder."""
     t = np.linspace(0, 1, 80, endpoint=False)
     weights = np.stack(((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3), axis=1)
     samples = [weights @ controls[i : i + 4] for i in range(0, len(controls) - 1, 3)]
@@ -172,21 +151,22 @@ def turn_frames(key, points, length):
     step = np.diff(xy, axis=0)
     distance = np.r_[0, np.cumsum(np.linalg.norm(step, axis=1))]
     dx, dy = step.T
-    heading = np.unwrap(np.arctan2(dy, dx))
-    # Extend across the seam so the tail finishes and starts on the same angle.
+    heading = np.arctan2(dy, dx)
     back = int(np.searchsorted(distance, distance[-1] - length))
     d = np.r_[distance[back:-1] - distance[-1], distance]
     yaw = np.unwrap(np.r_[heading[back:], heading, heading[0]])
     ticks = np.arange(0, 101, 5)
     pos = distance[-1] * ticks / 100
     delta = np.interp(pos - 0.36 * length, d, yaw) - np.interp(pos, d, yaw)
-    angles = np.rint(np.clip(np.degrees(delta) * 0.58, -25, 25)).astype(int)
-    frames = "".join(f"{tick}%{{transform:skewY({angle}deg)}}" for tick, angle in zip(ticks, angles))
+    angles = np.rint(np.clip(np.degrees(delta) * 0.50, -16, 16)).astype(int)
+    poses = {}
+    for tick, angle in zip(ticks, angles):
+        poses.setdefault(angle, []).append(f"{tick}%")
+    frames = "".join(f"{','.join(times)}{{rotate:{angle}deg}}" for angle, times in poses.items())
     return f"@keyframes turn{key}{{{frames}}}"
 
 
 def glide(strokes):
-    # Same easing at each group of strokes, including the last one.
     keys = ""
     for i in range(strokes + 1):
         pct = f"{100 * i / strokes:g}%"
@@ -198,68 +178,58 @@ def lap(frequency, strokes):
     return round(3 * strokes / frequency, 3)
 
 
-def fish(key, length, frequency, phase, strokes, points):
+def fish(key, length, frequency, phase, strokes, knots):
+    controls = swim_path(knots)
     interval = lap(frequency, strokes)
-    period = interval / strokes
-    path = f"M{points[0]} {points[1]}C" + " ".join(map(str, points[2:])) + "Z"
+    first, rest = controls[0], controls[1:].flat
+    path = f"M{first[0]:g} {first[1]:g}C" + " ".join(f"{n:g}" for n in rest) + "Z"
     styles = (
         f"offset-path:path(&quot;{path}&quot;);offset-anchor:0 0;"
-        f"--d:{period:.4f}s;--p:-{phase}s;--lap:{interval}s;"
-        f"animation:swim{strokes} var(--lap) cubic-bezier(.35,.24,.57,.76) var(--p) infinite"
+        f"--d:{interval / strokes:.5f}s;--p:-{phase}s;--lap:{interval}s;--turn:turn{key};"
+        f"animation:swim{strokes} var(--lap) cubic-bezier(.36,.27,.64,.73) var(--p) infinite"
     )
-    bands = [f"<use href='#{key}' class='w{i}' y='13'/>" for i in range(len(JOINTS) - 1)]
-    tail = (
-        f"<g style='transform-origin:{JOINTS[2]}px 0;"
-        f"animation:turn{key} var(--lap) linear var(--p) infinite'>"
-        f"{''.join(bands[:2])}</g>"
+    return (
+        f"<style>{turn_frames(key, controls, length)}</style><g style='{styles}'>"
+        f"<g transform='scale({length / 200})'><g class='body'>"
+        f"<g class='tail'><g clip-path='url(#tail)'><use href='#{key}' y='13'/></g></g>"
+        f"<g clip-path='url(#body)'><use href='#{key}' y='13'/></g></g></g></g>"
     )
-    pose = f"<g transform='scale({length / 200})'>{tail}{''.join(bands[2:])}</g>"
-    return f"<style>{turn_frames(key, points, length)}</style><g style='{styles}'>{pose}</g>"
 
 
 def school(root):
     paintings = [
-        ("c", "cobalt", 199),
-        ("v", "vermilion", 165),
-        ("d", "dragon-fruit", 170),
-        ("r", "reef", 157),
+        ("c", "cobalt", 302),
+        ("v", "vermilion", 233),
+        ("d", "dragon-fruit", 255),
+        ("r", "reef", 215),
     ]
     art = "".join(asset(key, paint_koi(root, name), w, 220) for key, name, w in paintings)
-    clips, waves = spine()
-
     cobalt_rate, start, cadence = 1.43, 0.15, 8
     ripple = 3 * lap(cobalt_rate, cadence)
-    # A background SVG can read the pseudo-element's color scheme even
-    # where it cannot see reduced-motion preferences. Light freezes the
-    # pose, keeping the same four koi in both palettes without more assets.
-    style = f"""<style>{waves}{glide(cadence)}{glide(9)}
-    @media(prefers-color-scheme:light),(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
-    .rise{{opacity:0;stroke:#84bed6;fill:none;stroke-width:1.6;animation:sip {ripple:.3f}s linear -{start}s infinite}}
-    @keyframes sip{{66.66%{{r:2px;opacity:0}}66.9%{{r:13px;opacity:.55}}67.4%{{r:26px;opacity:.27}}68.65%{{r:32px;opacity:0}}}}
-    </style>"""
-    # Each group after the start point is one cubic Bézier segment.
-    # fmt: off
-    cobalt = fish("c", 219, cobalt_rate, start, cadence, (
-        211,373, 360,353, 465,440, 538,305, 611,170, 444,65, 287,126,
-        130,187, 79,219, 105,316, 118,365, 150,381, 211,373
-    ))
-    dragon = fish("d", 185, 1.57, 1.2, 9, (
-        382,776, 278,831, 86,824, 75,694, 64,564, 225,469, 353,523,
-        458,567, 588,586, 544,675, 516,732, 445,743, 382,776
-    ))
-    red = fish("v", 169, 1.73, .65, 9, (
-        231,568, 347,567, 448,450, 544,552, 640,654, 541,811, 384,782,
-        227,753, 105,806, 79,682, 66,620, 118,569, 231,568
-    ))
-    reef = fish("r", 156, 1.84, .91, 8, (
-        342,119, 491,85, 610,176, 544,305, 478,434, 352,423, 216,355,
-        80,287, 19,198, 121,135, 178,100, 249,140, 342,119
-    ))
-    # fmt: on
-    # World-space rings stay put as cobalt passes the starting point every third lap.
-    cobalt += "<circle class='rise' cx='313' cy='362'/>"
+    style = (
+        f"<style>{STROKE}{glide(cadence)}{glide(9)}{STILL}"
+        f".rise{{opacity:0;stroke:#84bed6;fill:none;stroke-width:1.6;animation:sip {ripple:.3f}s linear -{start}s infinite}}"
+        "@keyframes sip{66.66%{r:2px;opacity:0}66.9%{r:13px;opacity:.55}67.4%{r:26px;opacity:.27}68.65%{r:32px;opacity:0}}"
+        "</style>"
+    )
+    knots = [(78, 360), (216, 378), (450, 372), (606, 282), (480, 78), (228, 102), (84, 168)]
+    cobalt = fish("c", 219, cobalt_rate, start, cadence, knots)
+    dragon = fish("d", 185, 1.57, 1.2, 9, [
+        (528, 714), (366, 804), (120, 828), (36, 642), (162, 462), (414, 498), (594, 558),
+    ])
+    red = fish("v", 169, 1.73, .65, 9, [
+        (60, 636), (222, 540), (432, 444), (618, 546), (546, 804), (306, 780), (108, 816),
+    ])
+    reef = fish("r", 156, 1.84, .91, 8, [
+        (156, 138), (342, 84), (588, 156), (522, 366), (330, 450), (54, 318), (84, 174),
+    ])
+
+    # The ripple is anchored to the muzzle at the start of every third lap.
+    p, q = swim_path(knots)[:2]
+    x, y = p + 0.478 * 219 * (q - p) / np.linalg.norm(q - p)
+    cobalt += f"<circle class='rise' cx='{x:.1f}' cy='{y:.1f}'/>"
     left, right = bank(cobalt, dragon, False), bank(reef, red, True)
-    return background(f"<defs>{art}{clips}</defs>{style}{left}{right}")
+    return background(f"<defs>{art}{CLIPS}</defs>{style}{left}{right}")
 
 
 def pads(root):
@@ -267,10 +237,10 @@ def pads(root):
 
     def plant(key, name, size):
         image = Image.open(plants / f"{name}-dark.png").convert("RGBA")
-        return asset(key, image, size, 100)
+        return asset(key, image, size, 100, quality=40)
 
-    art = plant("a", "pad-lily-big", 118) + plant("b", "pad-mid", 94)
-    art += plant("c", "pad-mottled", 66) + plant("p", "petal", 30)
+    art = plant("a", "pad-lily-big", 158) + plant("b", "pad-mid", 128)
+    art += plant("c", "pad-mottled", 105) + plant("p", "petal", 42)
 
     def cluster(x, y, pieces):
         return "".join(

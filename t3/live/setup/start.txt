@@ -1,0 +1,27 @@
+Blue Sea Dragon   /   T3 Code desktop 0.1.16 and 0.1.17
+
+Extract the ZIP first. Run just the file for your computer.
+
+  Windows    Windows.cmd
+  macOS      Mac.command
+  Linux      Linux.sh (choose Run in Terminal, or run sh Linux.sh)
+
+In T3 Code, save any draft and open View > Use Custom Frontend.
+On Windows or Linux, tap Alt if the menu is hidden.
+Paste the folder path printed by setup, or browse to Blue Sea Dragon
+in your home folder and select the folder named for your T3 version.
+Only choose Trust and Use if you trust this download. A custom frontend
+has desktop permissions and can access your conversations.
+
+Setup works offline. It uses T3 Code's built-in runtime to copy its web
+client into your home folder alongside the artwork. Allow about 170 MB
+of free space. The original app and your settings stay untouched.
+You can delete the extracted setup files once you finish.
+
+If setup cannot find the app, pass the desktop executable's full path
+to the launcher. If setup cannot run, use the JSON theme in Settings > Appearance instead.
+Keep your operating system's protections enabled.
+
+Use the T3 Code or Blue Sea Dragon theme in Appearance. No JSON is needed.
+To switch back, choose View > Restore Bundled Frontend before removing
+the installed folder or updating T3 Code.

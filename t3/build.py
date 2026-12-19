@@ -1,11 +1,11 @@
 """Package the original Blue Sea Dragon paints as one offline T3 theme."""
 
-import base64
 import json
 import re
-import subprocess
 from pathlib import Path
 
+from paint import webp
+from panel import jellyfish
 from pond import pond_css
 
 HERE = Path(__file__).resolve().parent
@@ -98,42 +98,36 @@ def palette(mode):
 
 
 def embed(match):
-    path, width, quality = match.groups()
-    # Width lives beside the CSS rule so the source and display sizes stay together.
-    image = subprocess.check_output(
-        [
-            "magick",
-            ROOT / path,
-            "-resize",
-            f"{width}x>",
-            "-strip",
-            "-quality",
-            quality or "60",
-            "-define",
-            "webp:method=6",
-            "-define",
-            "webp:alpha-quality=39",
-            "webp:-",
-        ]
-    )
-    return 'url("data:image/webp;base64,' + base64.b64encode(image).decode("ascii") + '")'
+    path, width, quality, alpha = match.groups()
+    ink = webp(ROOT / path, width, quality or 60, alpha or 17)
+    return f'url("{ink}")'
 
 
 def style(name):
     source = (HERE / f"{name}.css").read_text()
     css = re.sub(r"/\*.*?\*/", "", source, flags=re.DOTALL)
-    # Leave the customization controls at the top legible in T3's editor.
-    if name != "workspace":
-        css = " ".join(line.strip() for line in css.splitlines() if line.strip())
-    return re.sub(
-        r"url\('((?:artwork|t3)/[\w./-]+\.png)#width=(\d+)(?:&quality=(\d+))?'\)", embed, css.strip()
+    # Keep the first block readable in T3's editor. Save the remaining space for paint.
+    controls = ""
+    if name == "workspace":
+        controls, css = css.split("}", 1)
+        controls = controls.strip() + "}\n"
+    css = re.sub(r"\s*([{};,>])\s*", r"\1", css.strip()).replace(";}", "}")
+    css = re.sub(r'\[([\w-]+)="([a-zA-Z][\w-]*)"\]', r"[\1=\2]", css)
+    css = re.sub(r"([;{][\w-]+:)\s+", r"\1", css)
+    return controls + re.sub(
+        r"url\('((?:artwork|t3)/[\w./-]+\.png)#width=(\d+)(?:&quality=(\d+))?(?:&alpha=(\d+))?'\)",
+        embed,
+        css,
     )
 
 
 def build():
     dark, night = palette("dark")
     light, day = palette("light")
-    css = "\n".join([style("workspace"), style("sidebar"), style("panel"), pond_css(ROOT)])
+    css = "\n".join([
+        style("workspace"), style("sidebar"), style("panel"),
+        f":root{{--bsd-jelly:{jellyfish(ROOT)}}}", pond_css(ROOT),
+    ])
     if len(css) > CSS_LIMIT:
         raise ValueError(f"T3 accepts {CSS_LIMIT:,} CSS characters, got {len(css):,}")
     theme = {

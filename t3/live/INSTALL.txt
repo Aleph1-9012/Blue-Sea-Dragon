@@ -1,0 +1,22 @@
+Blue Sea Dragon for T3 Code desktop {version}
+
+1. Check your T3 Code version. Use the matching desktop download.
+2. Extract the entire ZIP to a permanent folder you control.
+3. Save unsent work. In T3 Code, choose View > Use Custom Frontend.
+   On Linux, tap Alt to show the menu.
+4. Select the folder containing this file and index.html.
+   Only choose Trust and Use if you trust this build. A custom frontend
+   runs with your desktop permissions and can access your conversations.
+5. Choose T3 Code or Blue Sea Dragon in Appearance. No JSON is required.
+   Open a new thread and its details panel to see the koi and jellyfish.
+
+The animation uses WebGL 2. Reduced motion keeps the artwork still.
+Other themes retain their own styles. Keep the extracted folder in place.
+
+Before updating T3 Code, choose View > Restore Bundled Frontend.
+Select a matching desktop build after updating. This also lets you remove
+the theme safely without deleting your conversations or T3 settings.
+
+This independent theme includes the T3 web client, the Blue Sea Dragon
+artwork and simulation, and their license notices. No T3 server, account
+settings, or native executable is included.

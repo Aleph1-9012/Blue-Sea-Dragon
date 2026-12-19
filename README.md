@@ -4,7 +4,8 @@ An ink-painted theme for **Zeron** and **T3 Code**. Four koi swim beneath your c
 
 | App | Download | Installation |
 | --- | --- | --- |
-| T3 Code · web and desktop | [Blue Sea Dragon JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/t3-v1.0.0/blue-sea-dragon.json) | **Settings → Appearance → Add theme** · [Guide and previews](t3/README.md) |
+| T3 Code · desktop 0.1.16–0.1.17 | **[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/Blue-Sea-Dragon-Setup.zip)** | Extract, run setup, then **View → Use Custom Frontend** · [Quick start](t3/live/README.md) |
+| T3 Code · web and desktop | [Blue Sea Dragon JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/blue-sea-dragon.json) | **Settings → Appearance → Add theme** · [Guide and previews](t3/README.md) |
 | Zeron | [Signed template](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.7/blue-sea-dragon.zeron-template) | **Templates → Install** · [Guide](#install-in-zeron) |
 
 https://github.com/user-attachments/assets/3e0aa5b3-4b4b-482d-bc27-1270e54389b4
@@ -13,7 +14,9 @@ https://github.com/user-attachments/assets/3e0aa5b3-4b4b-482d-bc27-1270e54389b4
 
 ## T3 Code
 
-[Download the JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/t3-v1.0.0/blue-sea-dragon.json) and import it with **Settings → Appearance → Add theme → Choose files → Add theme**. [Adjust the artwork and motion](t3/README.md#make-it-yours) in the theme editor.
+For Zeron’s real-time koi and jellyfish, the [desktop setup](t3/live/README.md) uses the web client already installed with T3 Code and builds a separate frontend in your home folder.
+
+[Download the JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/blue-sea-dragon.json) and import it with **Settings → Appearance → Add theme → Choose files → Add theme**. [Adjust the artwork and motion](t3/README.md#make-it-yours) in the theme editor.
 
 ![Blue Sea Dragon in T3 Code with the tools panel open](media/t3/launch.webp)
 
