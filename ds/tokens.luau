@@ -35,6 +35,7 @@ function M.setup()
 				send_ink = "#0e216c",
 				send_rest = "#6f86b5",
 			},
+			dropdown = { chip = { ink = "{text.tertiary}", ink_hover = "{text.secondary}", detail = "{text.disabled}" } },
 			inset = {
 				gap = 4,
 				radius = "{radius.xl}",
@@ -462,7 +463,7 @@ function M.setup()
 	local ok, own = pcall(require, "@app/theme")
 	if ok then
 		ui.effect(function()
-			palettes.wear(palettes.slots(own))
+			palettes.wear(palettes.slots(own), palettes.template_tokens(own))
 		end)
 	else
 		palettes.wear(nil)

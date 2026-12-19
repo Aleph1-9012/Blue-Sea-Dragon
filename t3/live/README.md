@@ -1,6 +1,6 @@
 # Blue Sea Dragon for T3 Code
 
-**[Download desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/Blue-Sea-Dragon-Setup.zip)**
+**[Download desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.9/Blue-Sea-Dragon-Setup.zip)**
 
 For T3 Code desktop **0.1.16 and 0.1.17** with about 170 MB of free space.
 

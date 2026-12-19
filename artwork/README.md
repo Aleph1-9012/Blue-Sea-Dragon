@@ -10,7 +10,7 @@ Open a collection, then click a painting to get the transparent image at its ori
 | [<img src="sidebar/activity/dark/fan1-open.png" alt="Open Cerata fan" width="125"> <img src="sidebar/activity/dark/fan3.png" alt="Smaller Cerata fan" width="125">](sidebar/README.md) | [<img src="panel/crab/resting.png" alt="Crab" width="150"> <img src="../assets/blue-dragon/moon-jelly/graphite.webp" alt="Moon jelly" width="98">](panel/README.md) |
 | Activity fans, waterline, rims and action marks | Crab, change counts, colony, dock icons and moon jelly |
 
-See them in Zeron in [dark mode](../media/dark.webp), [light mode](../media/light.webp), [New Chat](../media/new-chat.webp) or the [demo video](../media/demo.mp4).
+See the artwork in Zeron’s [dark mode](../media/dark.webp), [light mode](../media/light.webp) and [New Chat](../media/new-chat.webp), or [watch the T3 Code showcase](../README.md#blue-sea-dragon).
 
 ## Artwork drawn in code
 

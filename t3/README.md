@@ -1,6 +1,6 @@
 # Blue Sea Dragon for T3 Code
 
-**[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/Blue-Sea-Dragon-Setup.zip)** · [Download JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/blue-sea-dragon.json) · [Zeron edition](../README.md#install-in-zeron)
+**[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.9/Blue-Sea-Dragon-Setup.zip)** · [Download JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.9/blue-sea-dragon.json) · [Zeron edition](../README.md#install-in-zeron)
 
 Choose [**desktop setup**](live/README.md) for the Zeron swimming simulation, interactive pads and ripples. Extract the ZIP, run the setup file for your computer and paste the folder it prints into **View → Use Custom Frontend**.
 

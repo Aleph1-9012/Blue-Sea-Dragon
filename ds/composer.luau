@@ -1589,7 +1589,6 @@ return ui.component(function(props: Props): Node
 			ui.show(function()
 				return approval() ~= nil
 			end, ui.row {
-				hook = false,
 				gap = "$space.2",
 				items = "center",
 				Button { locale.t("ds.composer.deny"), size = "sm", tone = "ghost", on_click = props.on_deny },
@@ -2175,7 +2174,6 @@ return ui.component(function(props: Props): Node
 			end, attach),
 			if access
 				then ui.show(chips_shown, ui.div {
-					hook = false,
 					shrink = 0,
 					access,
 				})

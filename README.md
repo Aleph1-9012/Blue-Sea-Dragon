@@ -4,11 +4,13 @@ An ink-painted theme for **Zeron** and **T3 Code**. Four koi swim beneath your c
 
 | App | Download | Installation |
 | --- | --- | --- |
-| T3 Code · desktop 0.1.16–0.1.17 | **[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/Blue-Sea-Dragon-Setup.zip)** | Extract, run setup, then **View → Use Custom Frontend** · [Quick start](t3/live/README.md) |
-| T3 Code · web and desktop | [Blue Sea Dragon JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/blue-sea-dragon.json) | **Settings → Appearance → Add theme** · [Guide and previews](t3/README.md) |
-| Zeron | [Signed template](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.7/blue-sea-dragon.zeron-template) | **Templates → Install** · [Guide](#install-in-zeron) |
+| T3 Code · desktop 0.1.16–0.1.17 | **[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.9/Blue-Sea-Dragon-Setup.zip)** | Extract, run setup, then **View → Use Custom Frontend** · [Quick start](t3/live/README.md) |
+| T3 Code · web and desktop | [Blue Sea Dragon JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.9/blue-sea-dragon.json) | **Settings → Appearance → Add theme** · [Guide and previews](t3/README.md) |
+| Zeron 0.3.33 | [Signed template](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.9/blue-sea-dragon.zeron-template) | **Templates → Install** · [Guide](#install-in-zeron) |
 
-https://github.com/user-attachments/assets/3e0aa5b3-4b4b-482d-bc27-1270e54389b4
+https://github.com/user-attachments/assets/03359e5f-8c67-4bbd-aef2-173fef72dbf7
+
+[Download the full-quality T3 Code showcase](https://github.com/Aleph1-9012/Blue-Sea-Dragon/raw/refs/tags/v1.0.9/media/demo.mp4) · 23 seconds · 1080p at 60 FPS
 
 [Browse the artwork](artwork/README.md) · [Koi pond](artwork/pond/README.md) · [Provider icons](artwork/providers/README.md) · [Sidebar](artwork/sidebar/README.md) · [Crab and jellyfish](artwork/panel/README.md)
 
@@ -16,7 +18,7 @@ https://github.com/user-attachments/assets/3e0aa5b3-4b4b-482d-bc27-1270e54389b4
 
 For Zeron’s real-time koi and jellyfish, the [desktop setup](t3/live/README.md) uses the web client already installed with T3 Code and builds a separate frontend in your home folder.
 
-[Download the JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.8/blue-sea-dragon.json) and import it with **Settings → Appearance → Add theme → Choose files → Add theme**. [Adjust the artwork and motion](t3/README.md#make-it-yours) in the theme editor.
+[Download the JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.9/blue-sea-dragon.json) and import it with **Settings → Appearance → Add theme → Choose files → Add theme**. [Adjust the artwork and motion](t3/README.md#make-it-yours) in the theme editor.
 
 ![Blue Sea Dragon in T3 Code with the tools panel open](media/t3/launch.webp)
 
@@ -27,7 +29,7 @@ For Zeron’s real-time koi and jellyfish, the [desktop setup](t3/live/README.md
 3. Zeron shows who made it. Click **Install** again.
 4. Click **Use** on Blue Sea Dragon. If a bar asks, click **Keep**.
 
-Made for Zeron 0.3.31.
+Made for Zeron 0.3.33. If the composer or sidebars reverted to Zeron’s defaults after updating, install Blue Sea Dragon 1.0.9.
 
 To go back to Zeron's own look, click **Use** on Zeron in **Templates**.
 
@@ -52,7 +54,7 @@ Zeron installs the signed [blue-sea-dragon.zeron-template](blue-sea-dragon.zeron
 | [ds/blue_dragon](ds/blue_dragon/) | Draws the artwork and runs the animation. The [artwork guide](artwork/README.md) maps each feature to its Luau source. |
 | [assets](assets/blue-dragon/) | Holds the packed textures, motion data and still images used by the template. |
 | [artwork](artwork/README.md) | Organizes the individual paintings as transparent PNGs you can browse and reuse. |
-| [media](media/) | Contains the screenshots and [demo video](media/demo.mp4). |
+| [media](media/) | Contains the screenshots and the original [T3 Code showcase](media/demo.mp4). |
 
 The files under `ds/`, `screens/` and `assets/` match the signed package. The gallery and demo are separate from the template download.
 
