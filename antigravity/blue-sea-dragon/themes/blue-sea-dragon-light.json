@@ -1,0 +1,56 @@
+{
+  "id": "blue-sea-dragon-light",
+  "label": "Blue Sea Dragon",
+  "mode": "light",
+  "seeds": {
+    "background": "#fefbf4",
+    "foreground": "#243d66",
+    "primary": "#265ace",
+    "primaryForeground": "#fefbf4",
+    "codeForeground": "#243d66",
+    "sidebar": "#ebeef5",
+    "card": "#fffdf8",
+    "homeGlow": "#4e84e216",
+    "border": "#183ca259",
+    "cardBorder": "#265aceab",
+    "link": "#265ace",
+    "success": "#0b7083",
+    "warning": "#9c561b",
+    "error": "#b8432f",
+    "sidebarStrong": "#e4e9f2",
+    "cardStrong": "#ffffff",
+    "borderStrong": "#183ca2ad",
+    "cardBorderStrong": "#265aced8"
+  },
+  "syntax": {
+    "punctuation": "#5f6b84",
+    "property": "#3d5f99",
+    "deleted": "#b8432f",
+    "inserted": "#0b7083",
+    "tag": "#183ca2",
+    "constant": "#b8432f",
+    "number": "#b8432f",
+    "string": "#0b7083",
+    "operator": "#4f6488",
+    "variable": "#243d66",
+    "keyword": "#183ca2",
+    "function": "#265ace",
+    "regex": "#08586e",
+    "comment": "#5f6b84",
+    "attrName": "#9c561b",
+    "attrValue": "#0b7083",
+    "builtin": "#8a3f7a",
+    "className": "#9c561b"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-light.svg"
+    },
+    "chat": {
+      "src": "assets/chat-light.svg"
+    },
+    "chatColumn": {
+      "src": "assets/column-light.svg"
+    }
+  }
+}

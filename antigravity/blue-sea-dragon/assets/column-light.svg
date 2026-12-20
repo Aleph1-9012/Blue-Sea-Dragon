@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+<style>@media(max-width:830px){.body{fill-opacity:.83}.edge{stop-opacity:.83}}</style>
+<defs><linearGradient id="paper">
+<stop stop-color="#fefbf4" offset="0" stop-opacity="0"/>
+<stop stop-color="#fefbf4" offset=".44" stop-opacity=".18"/>
+<stop stop-color="#fefbf4" class="edge" offset="1" stop-opacity=".93"/>
+</linearGradient></defs>
+<rect width="42" height="100%" fill="url(#paper)"/>
+<rect class="body" x="42" width="calc(100% - 84px)" height="100%" fill="#fefbf4" fill-opacity=".93"/>
+<svg x="100%" width="42" height="100%" overflow="visible">
+<rect width="42" height="100%" transform="scale(-1 1)" fill="url(#paper)"/>
+</svg></svg>

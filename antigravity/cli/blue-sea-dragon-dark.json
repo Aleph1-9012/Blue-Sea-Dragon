@@ -1,0 +1,38 @@
+{
+  "name": "Blue Sea Dragon Dark",
+  "base": "dark",
+  "paintScreen": false,
+  "colors": {
+    "bg": "#060606",
+    "fg": "#ececec",
+    "accent": "#96bcef",
+    "border": "#989898",
+    "userFg": "#96bcef",
+    "agentFg": "#2ca8ae",
+    "addFg": "#86d0cb",
+    "removeFg": "#f6927a",
+    "lineNumFg": "#989898",
+    "toolFg": "#f6927a",
+    "taskFg": "#cddef5",
+    "errorFg": "#f6927a",
+    "warningFg": "#f4b880",
+    "linkFg": "#96bcef",
+    "mutedFg": "#8c8c8c",
+    "dimFg": "#989898"
+  },
+  "code": {
+    "keyword": "#96bcef",
+    "string": "#86d0cb",
+    "comment": "#989898",
+    "number": "#f6927a",
+    "type": "#f4b880",
+    "func": "#cddef5",
+    "atom": "#f6927a",
+    "variable": "#e0e0e0",
+    "builtin": "#e3a4c8",
+    "operator": "#a6a6a6",
+    "meta": "#f6c492",
+    "property": "#b9cbe6",
+    "tag": "#7fa8f0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "blue-sea-dragon",
+  "displayName": "Blue Sea Dragon",
+  "description": "An ink-painted koi pond for Home and Chat, with a crimson crab, an orchid jellyfish and matching syntax colors on black or cream paper.",
+  "version": "1.0.2",
+  "author": {
+    "name": "Aleph1",
+    "url": "https://github.com/Aleph1-9012"
+  },
+  "homepage": "https://github.com/Aleph1-9012/Blue-Sea-Dragon",
+  "license": "MIT",
+  "logo": "assets/logo.svg"
+}

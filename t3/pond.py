@@ -17,10 +17,10 @@ def mix(a, b, t):
     return a + (np.asarray(b) - a) * t
 
 
-def paint_koi(root, name):
+def paint_koi(root, name, mode="dark"):
     """Bake original_ink from swimmers.luau once, including the vermilion pearl layer."""
     art = root / "artwork/pond/koi"
-    image = Image.open(art / f"{name}-dark.png").convert("RGBA")
+    image = Image.open(art / f"{name}-{mode}.png").convert("RGBA")
     if name not in ("cobalt", "vermilion"):
         return image
 
@@ -80,8 +80,8 @@ def paint_koi(root, name):
         nacre = mix([0.78, 0.82, 0.84], [0.965, 0.960, 0.935], tone)
         rgb = mix(rgb, mix(glaze * (0.81 + 0.19 * value), nacre, shine), 0.96 * pearl)
 
-    coverage = a + 0.40 * (1 - pearl) * a * (1 - a)
-    under = (1 - coverage) * fill * 0.32
+    coverage = a + 0.40 * (1 - pearl) * a * (1 - a) if mode == "dark" else a
+    under = (1 - coverage) * fill * (0.32 if mode == "dark" else 0.48)
     alpha = coverage + under
     color = (rgb * coverage + wash * under) / np.maximum(alpha, 0.00001)
     return Image.fromarray(np.clip(np.rint(np.dstack((color, alpha)) * 255), 0, 255).astype("uint8"))

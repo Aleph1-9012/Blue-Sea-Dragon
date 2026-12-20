@@ -1,4 +1,4 @@
-"""Sample Zeron's moon jelly poses for the T3 right panel."""
+"""Sample Zeron's moon jelly poses for the T3 and Antigravity SVGs."""
 
 import re
 
@@ -27,24 +27,25 @@ def travel(root):
     return "@keyframes swim{" + "".join(keys) + "}"
 
 
-def jellyfish(root):
+def jelly_art(root, mode, arms, crown, still):
+    """Keep the pose, layers and contractions identical across both SVG hosts."""
     art = root / "artwork/panel/jellyfish"
 
     def layer(parts):
         # Keep the original paint order and anchors from jellyfish.luau.
         sheet = Image.new("RGBA", (500, 518))
         for name, x in parts:
-            with Image.open(art / f"{name}-dark.png") as arm:
+            with Image.open(art / f"{name}-{mode}.png") as arm:
                 sheet.alpha_composite(arm.convert("RGBA"), (x, 0))
-        return webp(sheet, 116, 42, 14)
+        return webp(sheet, *arms)
 
     fringe = layer([("fringe", 0), ("outer-left", 60), ("outer-right", 268)])
     inner = layer([("inner-left", 132), ("inner-right", 205)])
-    bell = webp(art / "bell-dark.png", 130, 50, 14)
+    bell = webp(art / f"bell-{mode}.png", *crown)
     # Local origin is the bell's centre. The arms lag turns and settle after
     # the crown opens. The 32-second track contains 18 contractions.
     style = (
-        f"<style>{STILL}{travel(root)}"
+        f"<style>{still}{travel(root)}"
         ".j{animation:swim 32s linear infinite}"
         ".b{animation:pulse calc(32s / 18) ease-in-out infinite}"
         ".a,.i{animation:follow 32s ease-in-out infinite,trail calc(32s / 18) ease-in-out infinite}"
@@ -61,4 +62,9 @@ def jellyfish(root):
         f"<image class='b' x='-42' y='-18' width='84' height='35' preserveAspectRatio='none' href='{bell}'/>"
         "</g>"
     )
-    return background(style + body, "-130 -48 260 150")
+    return style + body
+
+
+def jellyfish(root):
+    art = jelly_art(root, "dark", arms=(116, 42, 14), crown=(130, 50, 14), still=STILL)
+    return background(art, "-130 -48 260 150")

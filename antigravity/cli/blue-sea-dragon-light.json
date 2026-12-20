@@ -1,0 +1,38 @@
+{
+  "name": "Blue Sea Dragon Light",
+  "base": "light",
+  "paintScreen": false,
+  "colors": {
+    "bg": "#fefbf4",
+    "fg": "#243d66",
+    "accent": "#265ace",
+    "border": "#5f6b84",
+    "userFg": "#265ace",
+    "agentFg": "#0b7083",
+    "addFg": "#0b7083",
+    "removeFg": "#b8432f",
+    "lineNumFg": "#5f6b84",
+    "toolFg": "#b8432f",
+    "taskFg": "#265ace",
+    "errorFg": "#b8432f",
+    "warningFg": "#9c561b",
+    "linkFg": "#265ace",
+    "mutedFg": "#5f6b84",
+    "dimFg": "#5f6b84"
+  },
+  "code": {
+    "keyword": "#183ca2",
+    "string": "#0b7083",
+    "comment": "#5f6b84",
+    "number": "#b8432f",
+    "type": "#9c561b",
+    "func": "#265ace",
+    "atom": "#b8432f",
+    "variable": "#243d66",
+    "builtin": "#8a3f7a",
+    "operator": "#4f6488",
+    "meta": "#9c561b",
+    "property": "#3d5f99",
+    "tag": "#183ca2"
+  }
+}

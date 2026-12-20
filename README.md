@@ -1,24 +1,38 @@
 # Blue Sea Dragon
 
-An ink-painted theme for **Zeron** and **T3 Code**. Four koi swim beneath your chats. A crab and an orchid jellyfish share the tools panel. Both editions include light and dark palettes.
+An ink-painted theme for **Zeron**, **T3 Code** and **Google Antigravity**. Four koi swim among lily pads, joined by a crimson crab and an orchid jellyfish. All three editions include light and dark palettes.
 
 | App | Download | Installation |
 | --- | --- | --- |
-| T3 Code · desktop 0.1.16–0.1.17 | **[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.10/Blue-Sea-Dragon-Setup.zip)** | Extract, run setup, then **View → Use Custom Frontend** · [Quick start](t3/live/README.md) |
-| T3 Code · web and desktop | [Blue Sea Dragon JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.10/blue-sea-dragon.json) | **Settings → Appearance → Add theme** · [Guide and previews](t3/README.md) |
-| Zeron 0.3.33 | [Signed template](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.10/blue-sea-dragon.zeron-template) | **Templates → Install** · [Guide](#install-in-zeron) |
-
-https://github.com/user-attachments/assets/03359e5f-8c67-4bbd-aef2-173fef72dbf7
-
-[Download the full-quality T3 Code showcase](https://github.com/Aleph1-9012/Blue-Sea-Dragon/raw/refs/tags/v1.0.10/media/demo.mp4) · 23 seconds · 1080p at 60 FPS
+| Google Antigravity · desktop 2.42.0+ | **[Theme plugin · 1.27 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.11/Blue-Sea-Dragon-Antigravity.zip)** | [Install in Antigravity](#install-in-antigravity) |
+| Antigravity CLI 1.6.1+ | [Dark](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.11/blue-sea-dragon-dark.json) · [Light](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.11/blue-sea-dragon-light.json) | [Import a color scheme](antigravity/README.md#antigravity-cli) with `/theme import` |
+| T3 Code · desktop 0.1.16–0.1.17 | **[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.11/Blue-Sea-Dragon-Setup.zip)** | Extract, run setup, then **View → Use Custom Frontend** · [Quick start](t3/live/README.md) |
+| T3 Code · web and desktop | [Blue Sea Dragon JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.11/blue-sea-dragon.json) | **Settings → Appearance → Add theme** · [Guide and previews](t3/README.md) |
+| Zeron 0.3.33 | [Signed template](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.11/blue-sea-dragon.zeron-template) | **Templates → Install** · [Guide](#install-in-zeron) |
 
 [Browse the artwork](artwork/README.md) · [Koi pond](artwork/pond/README.md) · [Provider icons](artwork/providers/README.md) · [Sidebar](artwork/sidebar/README.md) · [Crab and jellyfish](artwork/panel/README.md)
 
+## Install in Antigravity
+
+1. [Download the plugin ZIP](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.11/Blue-Sea-Dragon-Antigravity.zip) and extract it.
+2. Copy the `blue-sea-dragon` folder into `~/.gemini/config/plugins/` on macOS or Linux, or `%USERPROFILE%\.gemini\config\plugins\` on Windows.
+3. In Antigravity, enable **Blue Sea Dragon** under **Plugins**. Open **Settings → Appearance** and select it for both **Dark Theme Preset** and **Light Theme Preset**.
+
+Open **New Conversation** to see the pond. The koi replay swims sampled from Zeron, with each fish turning and gliding on its own loop. The artwork pauses when you turn on reduced motion. The plugin runs on stock Antigravity and keeps its native controls.
+
+![Preview of the dark Antigravity Chat wallpaper with a sample conversation](media/antigravity/dark-chat.webp)
+
+[Light preview and installation guide](antigravity/README.md) · [CLI colors](antigravity/README.md#antigravity-cli)
+
 ## T3 Code
+
+https://github.com/user-attachments/assets/03359e5f-8c67-4bbd-aef2-173fef72dbf7
+
+[Download the full-quality T3 Code showcase](https://github.com/Aleph1-9012/Blue-Sea-Dragon/raw/refs/tags/v1.0.11/media/demo.mp4) · 23 seconds · 1080p at 60 FPS
 
 For Zeron’s real-time koi and jellyfish, the [desktop setup](t3/live/README.md) uses the web client already installed with T3 Code and builds a separate frontend in your home folder.
 
-[Download the JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.10/blue-sea-dragon.json) and import it with **Settings → Appearance → Add theme → Choose files → Add theme**. [Adjust the artwork and motion](t3/README.md#make-it-yours) in the theme editor.
+[Download the JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.11/blue-sea-dragon.json) and import it with **Settings → Appearance → Add theme → Choose files → Add theme**. [Adjust the artwork and motion](t3/README.md#make-it-yours) in the theme editor.
 
 ![Blue Sea Dragon in T3 Code with the tools panel open](media/t3/launch.webp)
 
@@ -48,6 +62,7 @@ Zeron installs the signed [blue-sea-dragon.zeron-template](blue-sea-dragon.zeron
 
 | Folder | What it does |
 | --- | --- |
+| [antigravity](antigravity/) | Contains the desktop theme plugin, animated wallpapers, CLI palettes and offline preview. |
 | [t3](t3/) | Contains the importable T3 Code theme, its source and offline tests. |
 | [screens](screens/) | Places the pond behind chats, connects the tools panel and paints the session tabs. |
 | [ds](ds/) | Overrides Zeron's controls, layout, colors and materials. |
