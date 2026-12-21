@@ -650,14 +650,13 @@ end
 
 -- The components ------------------------------------------------------------------
 
-export type StingProps = { level: () -> number, hover: (() -> boolean)?, box: number? }
+type StingProps = { level: () -> number, hover: () -> boolean }
 
 local function painted_sting(props: StingProps, box: number): Node
 	local held = eased(props.hover, 220)
 	local kick = settling(props.level, 550)
-	local hover = props.hover or never
 	local t = M.clock(function(): boolean
-		return hover() or kick:get() > 0
+		return props.hover() or kick:get() > 0
 	end)
 	return canvas(box, box, function(c, ink, w, h)
 		local k = kick:get()
@@ -667,33 +666,30 @@ local function painted_sting(props: StingProps, box: number): Node
 	end)
 end
 
-export type VelellaProps = { hover: (() -> boolean)?, box: number? }
+type VelellaProps = { hover: () -> boolean }
 
 local function painted_velella(props: VelellaProps, box: number): Node
 	local rock = eased(props.hover, 400)
-	local hover = props.hover or never
 	local t = M.clock(function(): boolean
-		return hover() or rock:get() > 0.01
+		return props.hover() or rock:get() > 0.01
 	end)
 	return canvas(box, box, function(c, ink, w, h)
 		M.draw_velella(c, ink, w / 2, h / 2, w * 0.95, t:get(), rock:get())
 	end)
 end
 
-export type ManOWarProps = { on: (() -> boolean)?, hover: (() -> boolean)?, level: (() -> number?)?, box: number? }
+type ManOWarProps = { on: () -> boolean, hover: () -> boolean, level: (() -> number)? }
 
 local function painted_manowar(props: ManOWarProps, box: number): Node
 	local listening = eased(props.on, 360)
 	local stir = eased(props.hover, 300)
-	local on, hover = props.on or never, props.hover or never
 	local t = M.clock(function(): boolean
-		return on() or hover() or listening:get() > 0.01 or stir:get() > 0.01
+		return props.on() or props.hover() or listening:get() > 0.01 or stir:get() > 0.01
 	end)
 	return canvas(box, box, function(c, ink, w, h)
 		local now = t:get()
 		local l = listening:get()
-		local given = if props.level then props.level() else nil
-		local level = if given ~= nil then math.clamp(given, 0, 1) * l else M.voice_level(now, l)
+		local level = if props.level then math.clamp(props.level(), 0, 1) * l else M.voice_level(now, l)
 		M.draw_man_o_war(c, ink, w / 2, h / 2, w * 0.955, now, l, stir:get(), level)
 	end)
 end
@@ -711,27 +707,18 @@ local function painted_wind(props: WindProps, bw: number, bh: number): Node
 	end)
 end
 
-export type FlagProps = { on: () -> boolean, hover: (() -> boolean)?, box: number? }
+type FlagProps = { on: () -> boolean, hover: (() -> boolean)?, box: number }
 
-local function painted_rhinophores(props: FlagProps, box: number): Node
-	local on = eased(props.on, 320)
-	local hover = props.hover or never
-	local t = M.clock(function(): boolean
-		return hover() or (on:get() > 0.01 and on:get() < 0.99)
-	end)
-	return canvas(box, box, function(c, ink, w, h)
-		M.draw_rhinophores(c, ink, w / 2, h / 2, w, t:get(), on:get())
-	end)
-end
-
-local function painted_porpita(props: FlagProps, box: number): Node
-	local on = eased(props.on, 320)
-	local hover = props.hover or never
-	local t = M.clock(function(): boolean
-		return hover() or (on:get() > 0.01 and on:get() < 0.99)
-	end)
-	return canvas(box, box, function(c, ink, w, h)
-		M.draw_porpita(c, ink, w / 2, h / 2, w, t:get(), on:get())
+local function flag(props: FlagProps, draw: typeof(M.draw_porpita)): Node
+	return Art.paint(Art.square(props.box), function(): Node
+		local on = eased(props.on, 320)
+		local hover = props.hover or never
+		local t = M.clock(function(): boolean
+			return hover() or (on:get() > 0.01 and on:get() < 0.99)
+		end)
+		return canvas(props.box, props.box, function(c, ink, w, h)
+			draw(c, ink, w / 2, h / 2, w, t:get(), on:get())
+		end)
 	end)
 end
 
@@ -767,27 +754,22 @@ local function mark(draw: (props: any, w: number, h: number) -> Node, props: any
 end
 
 function M.Sting(p: StingProps): Node
-	local size = p.box or 20
-	return mark(painted_sting, p, size, size)
+	return mark(painted_sting, p, 20, 20)
 end
 function M.Velella(p: VelellaProps): Node
-	local size = p.box or 20
-	return mark(painted_velella, p, size, size)
+	return mark(painted_velella, p, 20, 20)
 end
 function M.ManOWar(p: ManOWarProps): Node
-	local size = p.box or 22
-	return mark(painted_manowar, p, size, size)
+	return mark(painted_manowar, p, 22, 22)
 end
 function M.Wind(p: WindProps): Node
 	return mark(painted_wind, p, p.w or 18, p.h or 14)
 end
 function M.Rhinophores(p: FlagProps): Node
-	local size = p.box or 18
-	return mark(painted_rhinophores, p, size, size)
+	return flag(p, M.draw_rhinophores)
 end
 function M.Porpita(p: FlagProps): Node
-	local size = p.box or 18
-	return mark(painted_porpita, p, size, size)
+	return flag(p, M.draw_porpita)
 end
 function M.Eggs(p: EggProps): Node
 	local size = p.box or 22

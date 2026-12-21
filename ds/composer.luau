@@ -864,10 +864,8 @@ type Place = {
 	branch: () -> string,
 	glyph: () -> Icon.Name?,
 	folded: () -> boolean,
-	-- (Blue Sea Dragon) The pointer on its chip: Velella rocks.
-	hover: (() -> boolean)?,
 }
-local function place_line(p: Place): { Child }
+local function place_line(p: Place, hover: () -> boolean): { Child }
 	local function has_project(): boolean
 		return p.project() ~= nil
 	end
@@ -929,7 +927,7 @@ local function place_line(p: Place): { Child }
 		-- among (rocking under the pointer); where it runs off the branch (a
 		-- worktree's glyph, Cloud's) follows it. A local checkout's folder,
 		-- or no project's, it says alone.
-		Sea.Velella { hover = p.hover, box = 20 },
+		Sea.Velella { hover = hover },
 		ui.show(function(): boolean
 			return lead() ~= "folder"
 		end, ui.presence(lead, function(kind: string): Node
@@ -1492,10 +1490,32 @@ return ui.component(function(props: Props): Node
 		end)
 	end
 	local function microphone(): Node
-		if spoken then
+		-- Older Zeron versions expose only the complete mic button.
+		if spoken and not spoken.press then
 			return spoken.mic()
 		end
 		local mic_hover = ui.use_state(false)
+		local function hover(inside: boolean)
+			mic_hover:set(inside)
+		end
+		local mic = Sea.ManOWar {
+			on = dictating,
+			hover = function(): boolean return mic_hover:get() end,
+			level = if spoken then function(): number
+				if not dictating() or spoken.phase:get() ~= "listening" then return 0 end
+				return spoken.levels:get()[1] or 0
+			end else nil,
+		}
+		if spoken then
+			local p = spoken.press
+			return Dragon.quiet {
+				id = "dictation-microphone", label = ui.t("chat.dictation.hold"),
+				on_hover = hover,
+				on_press = p.on_press, on_release = p.on_release,
+				on_key = p.on_key, on_key_up = p.on_key_up, on_click = p.on_click,
+				mic,
+			}
+		end
 		return ui.show(dictating, Dragon.stop {
 			label = locale.t("ds.composer.stop_dictating"),
 			on_click = props.on_dictate,
@@ -1503,16 +1523,8 @@ return ui.component(function(props: Props): Node
 			label = locale.t("ds.composer.dictate"),
 			disabled = disabled,
 			on_click = props.on_dictate,
-			on_hover = function(inside: boolean)
-				mic_hover:set(inside)
-			end,
-			-- Blue Sea Dragon: the man o' war stood up as the microphone (ds/blue_dragon/sea).
-			Sea.ManOWar {
-				on = dictating,
-				hover = function(): boolean
-					return mic_hover:get()
-				end,
-			},
+			on_hover = hover,
+			mic,
 		})
 	end
 	local function can_send(): boolean
@@ -2239,7 +2251,7 @@ return ui.component(function(props: Props): Node
 			-- (Blue Sea Dragon: the pointer on it, or its panel open, rocks Velella.)
 			local function chip(menu: Dropdown.Menu, label: Message | () -> string, place: Place): Node
 				local hovered = ui.use_state(false)
-				place.hover = function(): boolean
+				local function hover(): boolean
 					return hovered:get() or menu.open:get()
 				end
 				return ui.button {
@@ -2262,7 +2274,7 @@ return ui.component(function(props: Props): Node
 					hover = { bg = "$hover", color = "$text.secondary" },
 					active = { bg = "$pressed", color = "$text.secondary" },
 					on_click = menu.toggle,
-					table.unpack(place_line(place)),
+					table.unpack(place_line(place, hover)),
 				}
 			end
 			local picker = Dropdown {

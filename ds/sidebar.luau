@@ -1334,6 +1334,9 @@ return ui.component(function(props: Props): Node
 		local function working(): boolean
 			return not railed() and by_harness:get() and shelved()
 		end
+		local function has_art_lane(): boolean
+			return working() or timeline() ~= nil
+		end
 		local body = row {
 			class = "session-row",
 			pooled = function(): boolean return by_harness:get() end,
@@ -1380,12 +1383,12 @@ return ui.component(function(props: Props): Node
 			end,
 			wide = in_flyout,
 			hovered = hovered,
-			lead = if in_flyout
-				then agent(s, strong, cur)
-				elseif on_working_shelf then ui.show(function(): boolean
-					return not working()
-				end, session_glyph(s, strong, cur))
-				else session_glyph(s, strong, cur),
+			-- Keep the slot for alignment, but never mount a native logo behind the painted art.
+			lead = if in_flyout then agent(s, strong, cur) else ui.show(function(): boolean
+				return not has_art_lane()
+			end, function(): Node
+				return session_glyph(s, strong, cur)
+			end),
 			words = ui.column {
 				w_full = true,
 				gap = "$zeron.space.hair",
@@ -1500,7 +1503,7 @@ return ui.component(function(props: Props): Node
 				return compact:get()
 			end,
 			selected = chosen,
-			has_art_lane = function(): boolean return working() or timeline() ~= nil end,
+			has_art_lane = has_art_lane,
 			strand = function(): HarnessArt.Strand?
 				return if place and place.strand then place.strand() else nil
 			end,
