@@ -1,6 +1,6 @@
 # Blue Sea Dragon for Antigravity
 
-[Download the desktop plugin](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/Blue-Sea-Dragon-Antigravity.zip) · [CLI palettes](#antigravity-cli) · [Google’s theme guide](https://antigravity.google/docs/themes/)
+[Download the desktop plugin](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/Blue-Sea-Dragon-Antigravity.zip) · [CLI palettes](#antigravity-cli) · [Google’s theme guide](https://antigravity.google/docs/themes/)
 
 Four painted koi swim between water lilies on Home and Chat. On Home, the lower pair swim on either side of the greeting. A crab rests on driftwood above an orchid jellyfish. Antigravity fades the pond toward the bottom of Home and the theme softens it behind the reading column in Chat.
 
@@ -32,7 +32,7 @@ The images above use the local preview layout. Open [preview.html](preview.html)
 
 ## Antigravity CLI
 
-For [CLI 1.6.1 or later](https://antigravity.google/docs/themes/?tab=cli), save the [dark JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/blue-sea-dragon-dark.json) or [light JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/blue-sea-dragon-light.json). The following command imports the dark file from your Downloads folder in the CLI.
+For [CLI 1.6.1 or later](https://antigravity.google/docs/themes/?tab=cli), save the [dark JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/blue-sea-dragon-dark.json) or [light JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/blue-sea-dragon-light.json). The following command imports the dark file from your Downloads folder in the CLI.
 
 ```text
 /theme import ~/Downloads/blue-sea-dragon-dark.json

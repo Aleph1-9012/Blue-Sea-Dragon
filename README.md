@@ -4,17 +4,17 @@ An ink-painted theme for **Zeron**, **T3 Code** and **Google Antigravity**. Four
 
 | App | Download | Installation |
 | --- | --- | --- |
-| Google Antigravity · desktop 2.42.0+ | **[Theme plugin · 1.27 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/Blue-Sea-Dragon-Antigravity.zip)** | [Install in Antigravity](#install-in-antigravity) |
-| Antigravity CLI 1.6.1+ | [Dark](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/blue-sea-dragon-dark.json) · [Light](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/blue-sea-dragon-light.json) | [Import a color scheme](antigravity/README.md#antigravity-cli) with `/theme import` |
-| T3 Code · desktop 0.1.16–0.1.17 | **[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/Blue-Sea-Dragon-Setup.zip)** | Extract, run setup, then **View → Use Custom Frontend** · [Quick start](t3/live/README.md) |
-| T3 Code · web and desktop | [Blue Sea Dragon JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/blue-sea-dragon.json) | **Settings → Appearance → Add theme** · [Guide and previews](t3/README.md) |
-| Zeron 0.3.35 | [Signed template](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/blue-sea-dragon.zeron-template) | **Templates → Install** · [Guide](#install-in-zeron) |
+| Google Antigravity · desktop 2.42.0+ | **[Theme plugin · 1.27 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/Blue-Sea-Dragon-Antigravity.zip)** | [Install in Antigravity](#install-in-antigravity) |
+| Antigravity CLI 1.6.1+ | [Dark](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/blue-sea-dragon-dark.json) · [Light](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/blue-sea-dragon-light.json) | [Import a color scheme](antigravity/README.md#antigravity-cli) with `/theme import` |
+| T3 Code · desktop 0.1.16–0.1.17 | **[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/Blue-Sea-Dragon-Setup.zip)** | Extract, run setup, then **View → Use Custom Frontend** · [Quick start](t3/live/README.md) |
+| T3 Code · web and desktop | [Blue Sea Dragon JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/blue-sea-dragon.json) | **Settings → Appearance → Add theme** · [Guide and previews](t3/README.md) |
+| Zeron 0.3.39 | [Signed template](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/blue-sea-dragon.zeron-template) | **Templates → Install** · [Guide](#install-in-zeron) |
 
 [Browse the artwork](artwork/README.md) · [Koi pond](artwork/pond/README.md) · [Provider icons](artwork/providers/README.md) · [Sidebar](artwork/sidebar/README.md) · [Crab and jellyfish](artwork/panel/README.md)
 
 ## Install in Antigravity
 
-1. [Download the plugin ZIP](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/Blue-Sea-Dragon-Antigravity.zip) and extract it.
+1. [Download the plugin ZIP](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/Blue-Sea-Dragon-Antigravity.zip) and extract it.
 2. Copy the `blue-sea-dragon` folder into `~/.gemini/config/plugins/` on macOS or Linux, or `%USERPROFILE%\.gemini\config\plugins\` on Windows.
 3. In Antigravity, enable **Blue Sea Dragon** under **Plugins**. Open **Settings → Appearance** and select it for both **Dark Theme Preset** and **Light Theme Preset**.
 
@@ -28,24 +28,24 @@ Open **New Conversation** to see the pond. The koi replay swims sampled from Zer
 
 https://github.com/user-attachments/assets/03359e5f-8c67-4bbd-aef2-173fef72dbf7
 
-[Download the full-quality T3 Code showcase](https://github.com/Aleph1-9012/Blue-Sea-Dragon/raw/refs/tags/v1.0.12/media/demo.mp4) · 23 seconds · 1080p at 60 FPS
+[Download the full-quality T3 Code showcase](https://github.com/Aleph1-9012/Blue-Sea-Dragon/raw/refs/tags/v1.0.13/media/demo.mp4) · 23 seconds · 1080p at 60 FPS
 
 For Zeron’s real-time koi and jellyfish, the [desktop setup](t3/live/README.md) uses the web client already installed with T3 Code and builds a separate frontend in your home folder.
 
-[Download the JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/blue-sea-dragon.json) and import it with **Settings → Appearance → Add theme → Choose files → Add theme**. [Adjust the artwork and motion](t3/README.md#make-it-yours) in the theme editor.
+[Download the JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/blue-sea-dragon.json) and import it with **Settings → Appearance → Add theme → Choose files → Add theme**. [Adjust the artwork and motion](t3/README.md#make-it-yours) in the theme editor.
 
 ![Blue Sea Dragon in T3 Code with the tools panel open](media/t3/launch.webp)
 
 ## Install in Zeron
 
 1. In Zeron, open **Settings → Templates → Install**.
-2. Paste `https://github.com/Aleph1-9012/Blue-Sea-Dragon` or choose the [signed template file](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/blue-sea-dragon.zeron-template).
+2. Paste `https://github.com/Aleph1-9012/Blue-Sea-Dragon` or choose the [signed template file](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/blue-sea-dragon.zeron-template).
 3. Review the author, confirm **Install**, and click **Use** on Blue Sea Dragon.
 4. If the preview looks right, click **Keep** and confirm in Zeron.
 
 If Zeron opened its default interface after an update, select **Use** on Blue Sea Dragon again in **Settings → Templates**. On Linux and Windows you can also press **Ctrl+K** and choose **Use template: Blue Sea Dragon**.
 
-To try the voice wave in Zeron 0.3.35, enable dictation and hold the microphone in the composer. The ink follows your voice and settles when you pause. Release the microphone to transcribe into your draft.
+To try the voice wave, enable dictation and hold the microphone in the composer. The ink follows your voice and settles when you pause. Release the microphone to transcribe into your draft.
 
 To go back to Zeron's own look, click **Use** on Zeron in **Templates**.
 

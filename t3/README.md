@@ -1,6 +1,6 @@
 # Blue Sea Dragon for T3 Code
 
-**[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/Blue-Sea-Dragon-Setup.zip)** · [Download JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.12/blue-sea-dragon.json) · [Zeron edition](../README.md#install-in-zeron)
+**[Desktop setup · 2.44 MB](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/Blue-Sea-Dragon-Setup.zip)** · [Download JSON](https://github.com/Aleph1-9012/Blue-Sea-Dragon/releases/download/v1.0.13/blue-sea-dragon.json) · [Zeron edition](../README.md#install-in-zeron)
 
 Choose [**desktop setup**](live/README.md) for the Zeron swimming simulation, interactive pads and ripples. Extract the ZIP, run the setup file for your computer and paste the folder it prints into **View → Use Custom Frontend**.
 
@@ -15,7 +15,7 @@ The **JSON theme** below works on desktop and web through the built-in theme pic
 3. Click **Choose files**, select `blue-sea-dragon.json` and click **Add theme**. T3 activates the theme.
 4. Choose **Dark**, **Light** or **System**. Open a thread or start a new one to see the pond.
 
-Tested with T3 Code 0.1.16 in Chromium and the Linux desktop app. Appearance settings are local to each browser or desktop profile. The [T3 mobile app uses its own themes](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/appearance.md#switch-themes-and-appearance).
+Tested in Chromium with T3 Code 0.1.16 and on Linux desktop with 0.1.16 and 0.1.17. Appearance settings are local to each browser or desktop profile. The [T3 mobile app uses its own themes](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/appearance.md#switch-themes-and-appearance).
 
 To update, import the next JSON and choose **Update existing**. Choose **Keep both** to preserve your edits. To switch back, select **T3 Code** in Appearance. The theme picker shortcut is **Ctrl+Alt+A** on Linux and Windows or **⌘+Option+A** on macOS.
 
