@@ -6,6 +6,8 @@ local HarnessArt = require("@self/blue_dragon/harness_art")
 local AgentMark = require("@self/agent_mark")
 local EffortSlider = require("@self/effort_slider")
 local Switch = require("@self/switch")
+local Segmented = require("@self/segmented")
+local Sol = require("@self/blue_dragon/sol_speed")
 local icon_button = require("@self/icon_button")
 local IconButton = icon_button.IconButton
 local Menu = require("@self/menu")
@@ -362,7 +364,6 @@ return ui.component(function(props: Props): Node
 				svg = if agent then agent.icon else nil,
 				svg_seed = m.harness,
 				hint = if chatgpt_name then nil elseif m.provider then m.provider.name else nil,
-				hint_when_found = nil,
 			})
 		end
 		return out
@@ -460,10 +461,29 @@ return ui.component(function(props: Props): Node
 		)
 	end
 
-	-- Fast mode as Zeron's picker shows it beside the reasoning: a bare
-	-- switch (a plate only under the pointer). (Blue Sea Dragon: the wind it
-	-- drifts on, the chip's three waves, inking as it turns on.)
+	-- Only replace the binary switch. If Zeron exposes the provider's full
+	-- serviceTier menu, leave that menu in charge.
 	local fast = props.fast
+	local speed = if fast and props.options then Sol.selection(fast, props.options) else nil
+	local function sol_speed(): boolean
+		local m = current()
+		if not speed or not m or m.value ~= Sol.MODEL or not m.fast then
+			return false
+		end
+		for _, option in m.options or {} do
+			if option.id == "serviceTier" then
+				return false
+			end
+		end
+		return true
+	end
+	local function has_fast(): boolean
+		local m = current()
+		return m ~= nil and m.fast == true and not sol_speed()
+	end
+	local function ultrafast(): boolean
+		return sol_speed() and speed ~= nil and speed:get() == "ultrafast"
+	end
 	local function bolt(): Node?
 		if not fast then
 			return nil
@@ -488,8 +508,7 @@ return ui.component(function(props: Props): Node
 					return on:get()
 				end,
 				visible = function(): boolean
-					local model = current()
-					return showing:get() and model ~= nil and model.fast == true and #levels() > 0
+					return showing:get() and has_fast() and #levels() > 0
 				end,
 				w = g + 2,
 				h = g,
@@ -785,10 +804,6 @@ return ui.component(function(props: Props): Node
 		return ui.row(row)
 	end
 
-	local function has_fast(): boolean
-		local m = current()
-		return m ~= nil and m.fast == true
-	end
 	local accessory = bolt()
 	type Owned = { model: Model, option: Option }
 	local owned = ui.computed(function(): { Owned }
@@ -818,6 +833,35 @@ return ui.component(function(props: Props): Node
 				}),
 			}
 		),
+		ui.show(sol_speed, function()
+			assert(speed)
+			return ui.row {
+				w_full = true,
+				items = "center",
+				gap = "$space.2",
+				py = "$space.1",
+				Sea.Wind {
+					on = function() return speed:get() ~= "standard" end,
+					visible = function() return showing:get() and sol_speed() end,
+				},
+				ui.div {
+					grow = 1,
+					min_w = 0,
+					Segmented {
+						id = "sol-speed",
+						thumb = HarnessArt.SpeedWash(),
+						label = "Response speed",
+						fill = true,
+						value = speed :: any,
+						options = {
+							{ value = "standard", label = "Standard" },
+							{ value = "fast", label = "Fast" },
+							{ value = "ultrafast", label = "Ultrafast" },
+						},
+					},
+				},
+			}
+		end),
 		ui.show(
 			function(): boolean
 				return #levels() > 0
@@ -843,8 +887,7 @@ return ui.component(function(props: Props): Node
 		table.insert(
 			foot,
 			ui.show(function(): boolean
-				local m = current()
-				return m ~= nil and m.fast == true and (m.efforts == nil or #m.efforts == 0)
+				return has_fast() and #levels() == 0
 			end, switch_row)
 		)
 	end
@@ -867,7 +910,8 @@ return ui.component(function(props: Props): Node
 			local hovered = ui.use_state(false)
 			local function shows_fast(): boolean
 				local model = current()
-				return folds() < 2 and model ~= nil and model.fast == true and fast ~= nil and fast:get()
+				return folds() < 2 and model ~= nil and model.fast == true and fast ~= nil
+					and (fast:get() or ultrafast())
 			end
 			local size = (props.chip_h or Sea.CONTROL) - 4
 			-- Catalog values are prefixed with the agent ID even when a device's
@@ -881,10 +925,15 @@ return ui.component(function(props: Props): Node
 				local m = current()
 				return if m then droid_chatgpt_name(m) or m.label else named() or ""
 			end
+			local function model_detail(): string
+				local effort = effort_label()
+				if not ultrafast() then return effort end
+				return if effort == "" then "Ultrafast" else `Ultrafast · {effort}`
+			end
 			local function model_hint(): string
 				local name = model_name()
 				if name ~= "" then
-					local effort = effort_label()
+					local effort = model_detail()
 					return if effort ~= "" then `{name} · {effort}` else name
 				end
 				if props.loading and props.loading() then return locale.s("common.loading") end
@@ -925,7 +974,7 @@ return ui.component(function(props: Props): Node
 					then ui.show(shows_fast, Sea.Wind { on = shows_fast, visible = shows_fast })
 					else nil,
 				detail = function(): string
-					return if folds() >= 1 then "" else effort_label()
+					return if folds() >= 1 then "" else model_detail()
 				end,
 				trail = if props.usage_out then nil else usage_ring(),
 			}
@@ -1000,7 +1049,14 @@ return ui.component(function(props: Props): Node
 		end,
 		keep_open = true,
 		on_choose = function(v: string)
-			props.model:set(v)
+			ui.batch(function()
+				if v ~= shown_id() and sol_speed() and props.options then
+					local picks = table.clone(props.options:peek() or {})
+					picks.serviceTier = nil
+					props.options:set(picks)
+				end
+				props.model:set(v)
+			end)
 			expanded:set(false)
 			tab:set(nil)
 		end,
@@ -1043,7 +1099,7 @@ return ui.component(function(props: Props): Node
 		extra_when = function(): boolean
 			local m = current()
 			return m ~= nil
-				and ((m.efforts ~= nil and #m.efforts > 0) or (m.fast == true and fast ~= nil) or #ordered(m) > 0 or has_account_row())
+				and ((m.efforts ~= nil and #m.efforts > 0) or (m.fast == true and fast ~= nil) or #owned:get() > 0 or has_account_row())
 		end,
 		placement = props.placement,
 		bottom_up = bottom_up,

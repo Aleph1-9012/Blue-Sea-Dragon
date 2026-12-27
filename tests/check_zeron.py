@@ -23,6 +23,7 @@ def main():
                             ignore=shutil.ignore_patterns(".*"))
         (ui / "tests").mkdir(exist_ok=True)
         shutil.copy2(ROOT / "tests/zeron.test.luau", ui / "tests")
+        shutil.copy2(ROOT / "tests/sol_fixture.luau", ui)
         env = dict(os.environ, HOME=directory, XDG_CONFIG_HOME=directory, XDG_DATA_HOME=directory)
         subprocess.run([args.zgx, "test", ui], env=env, check=True)
 

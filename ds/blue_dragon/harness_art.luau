@@ -886,6 +886,19 @@ function M.ActionMark(name: string): Node
 	return Art.paint(Art.square(20), function(): Node return action_mark(name) end)
 end
 
+function M.SpeedWash(): Node
+	return Art.paint(Art.fill(), function(): Node
+		local params = pool_params("antigravity", 1, 1, -4, 5, 1.3, 0.37, true)
+		return ui.div {
+			w_full = true, h_full = true, layer_shader = pool(), layer_clock = false,
+			layer_params = function()
+				params[1][4] = if Art.paper() then 0.24 else 0.70
+				return params
+			end,
+		}
+	end)
+end
+
 function M.ChipPool(bucket: () -> string): Node
 	return Art.paint(Art.fill(), function(): Node return chip_pool(bucket) end)
 end
